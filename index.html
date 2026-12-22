@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Christmas planner</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Christmas">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Grandstander:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--night:light-dark(#333537,#17181a);--flake:light-dark(#fff,#8b9094);--sheet:light-dark(#fff,#232527);--ink:light-dark(#111,#f1f1ec);--soft:light-dark(#55585a,#b4b8b6);--line:light-dark(#111,#5d625f);--thin:light-dark(#c9cec5,#43484a);--green:light-dark(#c5e0b3,#3d5b2f);--pale:light-dark(#e6f1de,#2c3a27);--red:light-dark(#b3202e,#ff8d8d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.4 "Comic Neue","Comic Sans MS",cursive,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Grandstander,"Comic Neue","Comic Sans MS",sans-serif;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;min-height:44px;padding:0 12px;border-radius:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;color:var(--flake)}
+main{max-width:760px;margin:auto;padding:20px 16px 110px}
+.sheet{background:var(--sheet);border:4px solid var(--line);padding:18px 14px}
+.sheet>h2{font-size:34px;margin-bottom:12px}
+nav{position:fixed;inset:auto 0 0;background:var(--sheet);border-top:4px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{padding:6px 2px;min-height:58px;font-weight:700;font-size:14px;display:grid;justify-items:center;gap:1px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+nav [aria-current]{background:var(--green)}
+#msg{background:var(--red);color:light-dark(#fff,#111);padding:10px 16px;text-align:center;font-weight:700}
+#msg button{text-decoration:underline;font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:520px;margin:auto;background:var(--ink);color:var(--sheet);padding:4px 6px 4px 16px;display:flex;align-items:center;justify-content:space-between;z-index:6;min-height:52px}
+#toast button{font-weight:700;text-decoration:underline}
+.cover{padding:34px 14px 26px;text-align:center;max-width:430px;margin:22px auto 34px}
+.cover h1{font-size:clamp(42px,13vw,58px)}
+.cover p{margin:14px 0 4px;font-size:20px;font-weight:700}
+.cover label{display:inline-flex;gap:8px;align-items:center;color:var(--soft)}
+select,.f{border:1.5px solid var(--thin);background:var(--sheet);padding:9px 10px;min-height:44px;width:100%;border-radius:0}
+textarea.f{resize:vertical;min-height:76px;display:block;field-sizing:content}
+.cover select{width:auto;font-weight:700}
+.jobs button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;padding:12px 4px;border-bottom:1.5px solid var(--thin)}
+.jobs button:last-child{border:0}.jobs b{font-size:19px}
+.bar{grid-column:1/-1;height:10px;background:var(--pale);border:1.5px solid var(--line)}.bar i{display:block;height:100%;background:var(--red)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:2px solid var(--line);margin-bottom:14px;background:var(--sheet)}
+.seg button{font-weight:700;padding:0 4px;font-size:16px}.seg button+button{border-left:2px solid var(--line)}.seg [aria-pressed=true]{background:var(--green)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.chips button{border:1.5px solid var(--line);padding:0 14px}.chips [aria-pressed=true]{background:var(--green);font-weight:700}
+.row{border-top:1.5px solid var(--line);padding:4px 0 10px}
+.top{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 0 2px;font-weight:700;font-size:19px;min-height:44px}
+.top span{flex:1}.top svg,.del svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sub{color:var(--soft);margin:0 0 4px}.sub i{color:var(--ink)}
+.ticks{display:flex;gap:8px;flex-wrap:wrap}
+.tick{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 12px 0 8px;border:1.5px solid var(--thin)}
+.tick:has(:checked){background:var(--pale);border-color:var(--line)}
+input[type=checkbox]{appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--line);background:var(--sheet);flex:none;display:grid;place-items:center;cursor:pointer}
+input[type=checkbox]:checked::after{content:"";width:8px;height:15px;border:solid var(--red);border-width:0 4px 4px 0;transform:translateY(-2px) rotate(42deg)}
+.band{background:var(--green);border:1.5px solid var(--line);padding:7px 10px;font-weight:700;font-size:19px;margin-top:14px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px;border:1.5px solid var(--line);background:var(--pale);margin:8px 0}
+.form label{font-weight:700;font-size:15px}.form label .f{font-weight:400;font-size:17px;margin-top:2px}.wide{grid-column:1/-1}
+.gift{grid-column:1/-1;background:var(--sheet);border:1.5px solid var(--line);padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}
+.line{display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--thin);min-height:50px}
+.line .f{border:0;background:none;padding:8px 2px}.line.done .f{text-decoration:line-through;color:var(--soft)}
+.line label{display:grid;place-items:center;width:40px;height:44px;flex:none}
+.del{padding:0;width:44px;flex:none;color:var(--soft);display:grid;place-items:center}
+.add{display:flex;gap:8px;margin:10px 0 4px}.add button,.btn{background:var(--ink);color:var(--sheet);font-weight:700;flex:none;padding:0 16px}
+.file{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;position:relative}.file input{position:absolute;inset:0;opacity:0;width:100%}.file:focus-within{outline:3px solid var(--red)}
+.lt{background:none;border:0;text-decoration:underline;color:var(--red);font-weight:700;padding:0 4px;justify-self:start}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 22px}
+.empty{color:var(--soft);margin:12px 0}
+#notes{min-height:55vh;line-height:36px;border:0;padding:0 4px;background:repeating-linear-gradient(transparent 0 34.5px,var(--thin) 34.5px 36px) local}
+</style>
+<svg id="snow" aria-hidden="true"></svg>
+<div id="msg" role="status" hidden></div>
+<main id="main"><div class="sheet cover"><h1>Christmas Planner</h1><p>Opening your lists…</p></div></main>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+<nav aria-label="Sections"><div id="nav"></div></nav>
+<script src="store.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),main=$('main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const money=n=>'£'+(n%1?n.toFixed(2):n);
+const num=v=>parseFloat(String(v??'').replace(/[£,\s]/g,''))||0;
+
+/* ---------- snowflake background, as on the paper planner ---------- */
+const flake=(x,y,r,o,k)=>{let d='';for(let a=0;a<6;a++){const t=a*Math.PI/3+k,p=(l,s)=>`${(x+l*Math.cos(t)-s*Math.sin(t)).toFixed(1)} ${(y+l*Math.sin(t)+s*Math.cos(t)).toFixed(1)}`;
+  d+=`M${x} ${y}L${p(r,0)}`;for(const[q,b]of[[.45,.24],[.7,.19]])d+=`M${p(r*(q+b),r*b)}L${p(r*q,0)}L${p(r*(q+b),-r*b)}`}
+  return`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${Math.max(1.2,r/11)}" stroke-linecap="round" opacity="${o}"/>`};
+function snow(){let s=7;const R=()=>(s=s*16807%2147483647)/2147483647,w=innerWidth,h=innerHeight;let o='';
+  for(let i=0,n=Math.min(110,w*h/7500);i<n;i++){const e=R()<.6,x=e?(R()<.5?R()**2*w*.24:w-R()**2*w*.24):R()*w;o+=flake(Math.round(x),Math.round(R()*h),6+R()**2*30,(.25+R()*.7).toFixed(2),R())}
+  $('snow').innerHTML=o}
+let sw=0;const size=()=>{if(innerWidth!==sw){sw=innerWidth;snow()}};size();addEventListener('resize',size);
+
+/* ---------- which Christmas ---------- */
+const now=()=>new Date(),thisYear=()=>now().getMonth()<1?now().getFullYear()-1:now().getFullYear();
+let Y=String(thisYear());
+const daysTo=()=>{const n=now();return Math.round((new Date(+Y,11,25)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+
+/* ---------- saved data: one document per section, edited by small merges ---------- */
+const DOCS=['cards','gifts','stockings','received','dinner','tea','shopping','notes'];
+let D={},latest={},col=null,ready=false,dead=false;
+const wait={},busy={},timers={};
+const get=(p,d=D)=>p.split('.').reduce((o,k)=>o?.[k],d);
+const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const merge=(a,b)=>{for(const k in b)isO(b[k])?merge(isO(a[k])?a[k]:(a[k]={}),b[k]):a[k]=b[k];return a};
+const nest=(keys,v)=>keys.reduceRight((o,k)=>({[k]:o}),v);
+function put(path,v,now_){ // path: doc.key.key…
+  const[doc,...k]=path.split('.'),patch=nest(k,v);
+  merge(D[doc]||(D[doc]={}),structuredClone(patch));wait[doc]=merge(wait[doc]||{},patch);
+  clearTimeout(timers[doc]);timers[doc]=setTimeout(()=>flush(doc),now_?0:500)}
+async function flush(doc){
+  if(busy[doc]||!wait[doc])return;
+  if(!col||!ready){say('Not saved yet. Waiting for a connection.');return}
+  busy[doc]=true;const p=wait[doc];delete wait[doc];
+  try{const r=col.doc(doc),go=()=>latest[doc]?r.update(p):r.set(p);
+    try{await go()}catch(e){if(e?.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,900+Math.random()*900));await go()}
+    latest[doc]??=p;say('')}
+  catch(e){wait[doc]=merge(p,wait[doc]||{});
+    say(e?.code==='invalid_argument'?'You can look but not change this planner. Ask its owner to make you an Editor.':e?.code==='quota_exceeded'?'The planner is full, so that change wasn’t saved.':'That change isn’t saved yet.',e?.code!=='invalid_argument');busy[doc]=false;return}
+  busy[doc]=false;if(wait[doc])flush(doc)}
+const flushAll=()=>DOCS.forEach(d=>{clearTimeout(timers[d]);flush(d)});
+addEventListener('pagehide',flushAll);document.addEventListener('visibilitychange',()=>document.hidden&&flushAll());
+function say(t,retry){$('msg').hidden=!t;$('msg').innerHTML=esc(t)+(retry?' <button data-do="retry">Try again</button>':'')}
+
+/* ---------- helpers over lists stored as {id:{…}} ---------- */
+const list=(path)=>Object.entries(get(path)||{}).filter(([,v])=>v&&!v.x).map(([id,v])=>({id,p:path+'.'+id,...v})).sort((a,b)=>(a.n||0)-(b.n||0));
+const yr=p=>p+'.y.'+Y;
+const gifts=(p,y=Y)=>list(p+'.y.'+y+'.gifts');
+
+/* ---------- small pieces of screen ---------- */
+const I={x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',down:'<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>',up:'<svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg>'};
+const fid=p=>'f-'+p.replace(/\./g,'-');
+const field=(p,label,o={})=>`<label class="${o.wide?'wide':''}">${label}${o.area?`<textarea class="f" id="${fid(p)}" data-p="${p}">${esc(get(p))}</textarea>`:`<input class="f" id="${fid(p)}" data-p="${p}" value="${esc(get(p))}" placeholder="${esc(o.ph||'')}" ${o.dec?'inputmode="decimal"':''} autocomplete="off">`}</label>`;
+const tick=(p,label)=>`<label class="tick"><input type="checkbox" id="${fid(p)}" data-p="${p}" ${get(p)?'checked':''}>${label}</label>`;
+const del=(p,what)=>`<button class="del" data-del="${p}" data-what="${esc(what||'Item')}" aria-label="Remove ${esc(what||'item')}">${I.x}</button>`;
+const adder=(p,ph,key='t')=>`<form class="add" data-add="${p}" data-key="${key}"><input class="f" id="a-${p.replace(/\./g,'-')}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="done"><button>Add</button></form>`;
+const lines=(p,ph,check=true)=>list(p).map(i=>`<div class="line ${check&&i.done?'done':''}">${check?`<label><input type="checkbox" id="${fid(i.p)}-d" data-p="${i.p}.done" aria-label="Done: ${esc(i.t)}" ${i.done?'checked':''}></label>`:''}<input class="f" id="${fid(i.p)}" data-p="${i.p}.t" value="${esc(i.t)}" aria-label="Item">${del(i.p,i.t)}</div>`).join('')+adder(p,ph);
+const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-go="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
+const chips=(cur,o)=>`<div class="chips">${o.map(([v,t])=>`<button data-filter="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
+
+let view='home',open='',shown='',filter={cards:'all',gifts:'all'},q='',firstCopy;
+const TABS=[['home','Home','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'],['cards','Cards','<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'],['gifts','Gifts','<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4s4-2 5 3c1-5 5-5 5-3s-2 3-5 3"/>'],['dinner','Food','<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>'],['notes','Notes','<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>']];
+const GROUP={stockings:'gifts',received:'gifts',tea:'dinner',shopping:'dinner'};
+const AISLES=[['butchers','Butchers'],['fresh','Fresh food'],['bakery','Bakery'],['frozen','Frozen food'],['cupboard','Food cupboard'],['drinks','Drinks'],['household','Household'],['other','Other']];
+
+/* ---------- sums used in more than one place ---------- */
+const cards=()=>list('cards.items'),people=()=>list('gifts.items');
+const shopAll=()=>[...AISLES.flatMap(([k])=>list(yr('shopping')+'.'+k)),...list(yr('dinner')+'.shop'),...list(yr('tea')+'.shop')];
+const thanks=()=>list('received.items').flatMap(p=>list(yr(p.p)+'.items'));
+function giftLine(p){const g=gifts(p.p),b=num(get(yr(p.p)+'.budget')),s=g.reduce((a,x)=>a+num(x.price),0);
+  const parts=[g.length?`${g.filter(x=>x.bought).length} of ${g.length} bought, ${g.filter(x=>x.wrapped).length} wrapped`:'No gifts yet'];
+  if(b)parts.push(s>b?`${money(s)} of ${money(b)}, over by ${money(s-b)}`:`${money(s)} of ${money(b)}`);else if(s)parts.push(money(s));return parts.join(' · ')}
+
+const V={
+home(){
+  if(store.empty)return welcome();
+  const c=cards(),g=people().flatMap(p=>gifts(p.p)),noG=people().filter(p=>!gifts(p.p).length).length,s=shopAll(),t=thanks(),n=daysTo();
+  const spent=g.reduce((a,x)=>a+num(x.price),0),bud=people().reduce((a,p)=>a+num(get(yr(p.p)+'.budget')),0);
+  const job=(go,t,done,all,note)=>`<button data-go="${go}"><b>${t}</b><b>${all?`${done} of ${all}`:''}</b>${all?`<span class="bar"><i style="width:${done/all*100}%"></i></span>`:''}${note?`<span class="sub wide">${note}</span>`:''}</button>`;
+  const ys=new Set([String(thisYear()),String(thisYear()+1),Y]);for(const d of['cards','gifts'])for(const i of list(d+'.items'))for(const k in i.y||{})ys.add(k);for(const d of['dinner','tea','shopping','notes'])for(const k in D[d]?.y||{})ys.add(k);
+  return`<div class="sheet cover"><h1>Christmas Planner</h1><p>${n>1?n+' days to go':n===1?'It’s Christmas Eve':n===0?'Merry Christmas!':'Christmas '+Y+' is wrapped up'}</p><label>Year <select id="year">${[...ys].sort().map(y=>`<option ${y===Y?'selected':''}>${y}</option>`).join('')}</select></label></div>
+  <div class="sheet"><h2>What’s left</h2><div class="jobs">
+  ${job('cards','Cards sent',c.filter(x=>x.y?.[Y]?.sent).length,c.length)}
+  ${job('gifts','Gifts bought',g.filter(x=>x.bought).length,g.length,noG?`${noG} ${noG===1?'person has':'people have'} no gift written down yet`:'')}
+  ${job('gifts','Gifts wrapped',g.filter(x=>x.wrapped).length,g.length,spent||bud?`${money(spent)} spent or planned${bud?` of a ${money(bud)} budget`:''}`:'')}
+  ${job('shopping','Shopping done',s.filter(x=>x.done).length,s.length,s.length?'':'Nothing on the list yet')}
+  ${job('received','Thank-yous sent',t.filter(x=>x.thanks).length,t.length,t.length?'':'Write presents down as they’re opened')}
+  </div></div>${backup()}`},
+cards(){
+  const c=cards(),f=filter.cards,ys=x=>x.y?.[Y]||{},left=c.filter(x=>!ys(x).sent).length;
+  const L=c.filter(x=>x.id===open||(f==='all'||(f==='send'?!ys(x).sent:f==='got'?ys(x).received:!x.address)));
+  return`<div class="sheet"><h2>Christmas Card List</h2><input class="f" type="search" id="q" value="${esc(q)}" placeholder="Search names or places" aria-label="Search cards">
+  ${chips(f,[['all',`All ${c.length}`],['send',`To send ${left}`],['got','Received'],['addr','No address']])}
+  ${L.map(x=>`<div class="row" data-find="${esc((x.name+' '+(x.address||'')+' '+(x.note||'')).toLowerCase())}">
+    <button class="top" data-open="${x.id}" aria-expanded="${open===x.id}"><span>${esc(x.name||'New name')}</span>${open===x.id?I.up:I.down}</button>
+    ${open===x.id?`<div class="form">${field(x.p+'.name','Name',{wide:1})}${field(x.p+'.address','Address',{wide:1,area:1})}${field(x.p+'.note','Note',{wide:1})}<button class="lt" data-del="${x.p}" data-what="${esc(x.name)}">Remove from list</button></div>`
+    :`<p class="sub">${x.note?`<i>${esc(x.note)}</i>${x.address?'<br>':''}`:''}${esc(x.address)}</p>`}
+    <div class="ticks">${tick(yr(x.p)+'.sent','Sent')}${tick(yr(x.p)+'.received','Received')}</div></div>`).join('')||'<p class="empty">Nobody here.</p>'}
+  <p class="empty" id="none" hidden>No cards match that search.</p>${adder('cards.items','Add a name','name')}</div>`},
+gifts(){
+  const P=people(),f=filter.gifts,buy=p=>{const g=gifts(p.p);return!g.length||g.some(x=>!x.bought)},wrap=p=>gifts(p.p).some(x=>x.bought&&!x.wrapped),last=String(Y-1);
+  const L=P.filter(p=>p.id===open||(f==='all'||(f==='buy'?buy(p):wrap(p))));
+  return seg('gifts',SG)+`<div class="sheet"><h2>Gift Planner</h2>${chips(f,[['all',`All ${P.length}`],['buy',`To buy ${P.filter(buy).length}`],['wrap',`To wrap ${P.filter(wrap).length}`]])}
+  ${L.map(p=>{const on=open===p.id,hid=p.secret&&shown!==p.id,y=yr(p.p),old=gifts(p.p,last);
+   return`<div class="row"><button class="top" data-open="${p.id}" aria-expanded="${on}"><span>${esc(p.name||'New name')}</span>${on?I.up:I.down}</button>
+   <p class="sub">${esc(p.rel)}${p.rel?' · ':''}<span id="sum-${p.id}">${hid?'Secret':giftLine(p)}</span></p>
+   ${!on?'':hid?`<div class="form"><p class="wide" style="margin:0">These gifts are covered so nobody spots them by accident.</p><button class="btn" data-show="${p.id}">Show them</button></div>`
+   :`<div class="form">${field(p.p+'.name','Name')}${field(p.p+'.rel','Relationship')}${field(y+'.age','Age')}${field(y+'.budget','Budget £',{dec:1})}${field(y+'.ideas','Ideas',{wide:1,area:1})}
+   ${old.length?`<p class="wide" style="margin:0"><b>Last year:</b> ${old.map(g=>esc(g.t)).join(', ')}</p>`:''}
+   ${gifts(p.p).map(g=>`<div class="gift"><input class="f" id="${fid(g.p)}" data-p="${g.p}.t" value="${esc(g.t)}" aria-label="Gift" style="font-weight:700">${del(g.p,g.t)}<input class="f" id="${fid(g.p)}-s" data-p="${g.p}.store" value="${esc(g.store)}" placeholder="Store bought from" aria-label="Store bought from"><input class="f" id="${fid(g.p)}-c" data-p="${g.p}.price" value="${esc(g.price)}" placeholder="£" inputmode="decimal" aria-label="Price in pounds"><div class="ticks wide">${tick(g.p+'.bought','Purchased')}${tick(g.p+'.wrapped','Wrapped')}</div></div>`).join('')}
+   <div class="wide">${adder(y+'.gifts','Add a gift')}</div>
+   <div class="wide">${tick(p.p+'.secret','Keep these gifts covered')}</div>
+   <button class="lt wide" data-del="${p.p}" data-what="${esc(p.name)}">Remove ${esc(p.name)}</button></div>`}</div>`}).join('')||'<p class="empty">Nobody here. All done!</p>'}
+  ${adder('gifts.items','Add a person','name')}</div>`},
+stockings(){return seg('stockings',SG)+`<div class="sheet"><h2>Stocking List</h2>${list('stockings.items').map(s=>`<div class="band">${esc(s.name)}</div><div class="form">${field(s.p+'.name','Name')}${field(yr(s.p)+'.age','Age')}</div>${lines(yr(s.p)+'.items','Add a stocking filler')}<button class="lt" data-del="${s.p}" data-what="${esc(s.name)}’s stocking">Remove stocking</button>`).join('')}${adder('stockings.items','Add a stocking for…','name')}</div>`},
+received(){return seg('received',SG)+`<div class="sheet"><h2>Gifts Received</h2>${list('received.items').map(r=>{const L=list(yr(r.p)+'.items'),on=open===r.id;
+  return`<button class="band top" style="padding:7px 10px" data-open="${r.id}" aria-expanded="${on}"><span>${esc(r.name)}</span>${L.length?`${L.filter(x=>x.thanks).length} of ${L.length} thanked`:''}${on?I.up:I.down}</button>
+  ${on?`<div class="form">${L.map(i=>`<div class="gift"><input class="f" id="${fid(i.p)}-f" data-p="${i.p}.from" value="${esc(i.from)}" aria-label="From" placeholder="From" style="font-weight:700">${del(i.p,'gift from '+(i.from||''))}<input class="f wide" id="${fid(i.p)}-g" data-p="${i.p}.gift" value="${esc(i.gift)}" placeholder="Gift received" aria-label="Gift received"><div class="ticks wide">${tick(i.p+'.thanks','Thank you sent')}</div></div>`).join('')}<div class="wide">${adder(yr(r.p)+'.items','Who is it from?','from')}</div><button class="lt wide" data-del="${r.p}" data-what="${esc(r.name)}’s list">Remove ${esc(r.name)}’s list</button></div>`:''}`}).join('')}${adder('received.items','Add someone else’s presents','name')}</div>`},
+dinner(){return menu('dinner','Dinner',[['main','Main course','Add a dish'],['dessert','Dessert','Add a dessert']])},
+tea(){return menu('tea','Tea',[['buffet','Buffet','Add to the buffet']])},
+shopping(){const y=yr('shopping'),d=shopAll().filter(x=>x.done).length;return seg('shopping',SF)+`<div class="sheet"><h2>Shopping List</h2>${d?`<button class="lt" data-do="clear">Clear ${d} ticked</button>`:''}<div class="two">${AISLES.map(([k,t])=>`<section><div class="band">${t}</div>${lines(y+'.'+k,'Add an item')}</section>`).join('')}${[['dinner','For dinner'],['tea','For tea']].map(([k,t])=>list(yr(k)+'.shop').length?`<section><div class="band">${t}</div>${lines(yr(k)+'.shop','Add an item')}</section>`:'').join('')}</div></div>`},
+notes(){const p=yr('notes')+'.text';return`<div class="sheet"><h2>Notes</h2><textarea class="f" id="notes" data-p="${p}" aria-label="Notes" placeholder="Write anything here">${esc(get(p))}</textarea></div>`}
+};
+const SG=[['gifts','To give'],['stockings','Stockings'],['received','Received']],SF=[['dinner','Dinner'],['tea','Tea'],['shopping','Shopping']];
+function menu(k,t,parts){const y=yr(k),last=`${k}.y.${Y-1}`,can=!parts.some(([a])=>list(y+'.'+a).length)&&parts.some(([a])=>list(last+'.'+a).length);
+  return seg(k,SF)+`<div class="sheet"><h2>Christmas ${t}</h2>${can?`<button class="btn" data-copy="${k}">Use last year’s menu</button>`:''}<div class="two">${parts.map(([a,h,ph])=>`<section><div class="band">${h}</div>${lines(y+'.'+a,ph,false)}</section>`).join('')}<section><div class="band">Shopping list</div>${lines(y+'.shop','Add an item')}</section><section><div class="band">Notes</div><textarea class="f" id="n-${k}" data-p="${y}.notes" aria-label="${t} notes" placeholder="Timings, who’s bringing what…">${esc(get(y+'.notes'))}</textarea></section></div></div>`}
+
+/* ---------- first visit, and backup ---------- */
+const joinForm=()=>`<form class="form" data-join><label class="wide">Google web app address<input class="f" id="j-url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="wide">Passcode<input class="f" id="j-key" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn wide">Connect to Google Sheets</button></form>`;
+const loadBtn=t=>`<label class="btn file">${t}<input type="file" id="file" accept=".json,.txt,application/json,text/plain"></label>`;
+function welcome(){return`<div class="sheet cover"><h1>Christmas Planner</h1><p id="backup">${store.linked?esc(store.words()):'Let’s set up your lists'}</p></div>
+  <div class="sheet"><h2>Set up</h2><p>Were you sent a private link? Open it, or paste it here.</p><form class="add" data-paste><input class="f" id="j-link" aria-label="Private link" placeholder="Paste your private link" autocomplete="off"><button>Open</button></form>
+  <p>Setting up the Google Sheet yourself?</p>${joinForm()}<div class="ticks">${loadBtn('Load a backup file')}<button class="lt" data-do="blank">Start with empty lists</button></div></div>`}
+function backup(){return`<div class="sheet" style="margin-top:28px"><h2>Backup</h2><p id="backup" role="status">${esc(store.words())}</p>${store.linked?`<div class="ticks"><button class="btn" data-do="sync">Back up now</button><button class="btn" data-do="share">Copy private link</button></div><p class="sub" style="margin-top:8px">Open the private link on another phone to use the same lists there. Anyone with it can see and change everything.</p>`:joinForm()}<div class="ticks" style="margin-top:10px"><button class="btn" data-do="save">Save a backup file</button>${loadBtn('Load a backup file')}</div></div>`}
+
+/* ---------- drawing ---------- */
+const typing=()=>{const e=document.activeElement;return main.contains(e)&&e.matches('textarea,select,input:not([type=checkbox])')};
+let late=false,down=false,lt;
+function draw(force){
+  if(!ready)return;if(!force&&(typing()||down)){late=true;return}late=false;
+  const a=document.activeElement,id=main.contains(a)&&a.id,sel=id&&a.selectionStart!=null&&a.type!=='checkbox'?[a.selectionStart,a.selectionEnd]:null;
+  const drafts=[...main.querySelectorAll('.add input')].filter(e=>e.value).map(e=>[e.id,e.value]),y=scrollY;
+  main.innerHTML=V[view]();drafts.forEach(([i,v])=>{if($(i))$(i).value=v});
+  $('nav').innerHTML=TABS.map(([k,t,p])=>`<button data-go="${k}" ${(GROUP[view]||view)===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</button>`).join('');
+  if(view==='cards')find();
+  if(id&&$(id)){$(id).focus({preventScroll:true});if(sel)try{$(id).setSelectionRange(...sel)}catch{}}scrollTo(0,y)}
+const later=()=>{clearTimeout(lt);lt=setTimeout(()=>late&&draw(),350)};
+addEventListener('pointerdown',()=>down=true,true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{down=false;later()},true);
+main.addEventListener('focusout',()=>{late=true;later()});
+function find(){let n=0;for(const r of main.querySelectorAll('[data-find]')){const ok=q.toLowerCase().split(/\s+/).every(w=>r.dataset.find.includes(w));r.hidden=!ok;n+=ok}if($('none'))$('none').hidden=!q||n>0}
+let undo,tt;function toast(t,fn){undo=fn;$('toast').hidden=false;$('toast').firstElementChild.textContent=t;$('undo').hidden=!fn;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
+$('undo').onclick=()=>{undo?.();$('toast').hidden=true;draw(true)};
+function route(e){const v=e.state?.v||'home';if(v!==view){view=v;open=shown='';draw(true);scrollTo(0,0)}}
+addEventListener('popstate',route);
+function go(v){if(v===view){scrollTo(0,0);return}view=v;open=shown='';draw(true);scrollTo(0,0);history.pushState({v},'')}
+
+main.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value.trim();find();return}
+  if(t.dataset.p&&t.type!=='checkbox'){put(t.dataset.p,t.value);const m=/^gifts\.items\.([^.]+)\./.exec(t.dataset.p),s=m&&$('sum-'+m[1]);if(s)s.textContent=giftLine({p:'gifts.items.'+m[1]})}});
+main.addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.files[0];t.value='';f?.text().then(x=>{store.load(x);draw(true);toast('Backup loaded')}).catch(()=>toast('That isn’t a planner backup file'));return}if(t.id==='year'){Y=t.value;open='';t.blur();draw(true);return}
+  if(t.type==='checkbox'&&t.dataset.p){const p=t.dataset.p,v=t.checked;put(p,v,1);
+    if(view==='cards'&&filter.cards==='send'&&v&&p.endsWith('.sent'))toast('Marked '+get(p.split('.').slice(0,3).join('.')).name+' as sent',()=>put(p,false,1));
+    if(view==='gifts'&&filter.gifts!=='all'&&v)toast('Ticked off',()=>put(p,false,1));
+    draw(true)}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.matches('[data-join]')){toast(store.join($('j-url').value,$('j-key').value)?'Connecting to Google Sheets…':'Check the address and passcode');document.activeElement.blur();draw(true);return}
+  if(f.matches('[data-paste]')){toast(store.open($('j-link').value)?'Opening your lists…':'That doesn’t look like the private link');document.activeElement.blur();draw(true);return}
+  const i=f.querySelector('input'),v=i.value.trim();if(!v){i.focus();return}
+  const p=f.dataset.add,id=uid();put(p+'.'+id,{n:Date.now(),[f.dataset.key]:v},1);i.value='';
+  if(p==='cards.items'){filter.cards='all';q='';open=id}if(p==='gifts.items'){filter.gifts='all';open=id}if(p==='received.items')open=id;
+  const k=i.id;draw(true);$(k)?.focus()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go)go(d.go);
+  else if(d.open){open=open===d.open?'':d.open;shown='';draw(true)}
+  else if(d.show){shown=d.show;draw(true)}
+  else if(d.filter){filter[view]=d.filter;open='';draw(true)}
+  else if(d.del){put(d.del+'.x',true,1);if(d.del.endsWith('.'+open))open='';toast((d.what||'Item')+' removed',()=>put(d.del+'.x',false,1));draw(true)}
+  else if(d.copy){const a=get(`${d.copy}.y.${Y-1}`);for(const k of['main','dessert','buffet'])for(const i of list(`${d.copy}.y.${Y-1}.${k}`))put(`${yr(d.copy)}.${k}.${uid()}`,{n:i.n,t:i.t});draw(true)}
+  else if(d.do==='clear'){const L=[...AISLES.map(([k])=>yr('shopping')+'.'+k),yr('dinner')+'.shop',yr('tea')+'.shop'].flatMap(p=>list(p)).filter(i=>i.done);L.forEach(i=>put(i.p+'.x',true));toast(L.length+' cleared',()=>L.forEach(i=>put(i.p+'.x',false)));draw(true)}
+  else if(d.do==='sync')store.sync();
+  else if(d.do==='blank'){store.blank();draw(true)}
+  else if(d.do==='share')navigator.clipboard.writeText(store.share()).then(()=>toast('Private link copied'),()=>toast('Couldn’t copy. Copy the address from your browser instead'));
+  else if(d.do==='save'){const f=store.file();if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}}
+  else if(d.do==='retry'){say('');flushAll()}});
+
+/* ---------- start ---------- */
+const stop=t=>{if(!ready)main.querySelector('p').textContent=t;else say(t)};
+async function start(s){
+  if(s?.Y)Y=s.Y;if(s?.open)open=s.open;history.replaceState({v:view},'');
+  const slow=setTimeout(()=>stop('Can’t reach your lists yet. Still trying…'),10000);
+  const db=await window.claude?.use?.('db');
+  if(!db){clearTimeout(slow);stop('Sign in to Claude to open your lists.');return}
+  col=db.collection('planner');
+  col.onSnapshot(s=>{if(s.metadata.fromCache&&!ready)return;clearTimeout(slow);
+    const n={};s.docs.forEach(d=>n[d.id]=d.data());latest=n;
+    const next={};for(const k of DOCS){next[k]=structuredClone(n[k]||{});if(busy[k]&&D[k])next[k]=D[k];else if(wait[k])merge(next[k],structuredClone(wait[k]))}
+    const same=ready&&JSON.stringify(next)===JSON.stringify(D);D=next;const first=!ready;ready=true;if(!same||first)draw(first)},
+   ()=>{clearTimeout(slow);stop('The connection to your lists was lost. Close and reopen the planner.')})}
+start();
+}
+</script></body></html>
