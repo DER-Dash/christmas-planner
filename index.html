@@ -259,12 +259,12 @@ function menu(k,t,parts){const R=dayRow(),D_=R.find(d=>d.id===day)||R.find(d=>!d
 
 /* ---------- first visit, and backup ---------- */
 const joinForm=()=>`<form class="form" data-join><label class="wide">Google web app address<input class="f" id="j-url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="wide">Passcode<input class="f" id="j-key" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn wide">Connect to Google Sheets</button></form>`;
-const loadBtn=t=>`<label class="btn file">${t}<input type="file" id="file" accept=".json,.txt,application/json,text/plain"></label>`;
+const loadBtn=t=>`<label class="btn file">${t}<input type="file" id="file"></label>`;
 const more=(id,t,body)=>`<details id="${id}"><summary>${t}</summary>${body}</details>`;
 const googleSetup=()=>more('d-google','Back up to your own Google Sheet',`<p>This takes some setting up. Follow the <a href="https://github.com/DER-Dash/christmas-planner#google-sheets-backup" target="_blank" rel="noopener">setup steps</a>, then enter the address and passcode here.</p>${joinForm()}`);
-function welcome(){const on=store.linked;return`<div class="sheet cover"><h1>Christmas Planner</h1><p id="backup" ${on?'':'hidden'}>${esc(store.words())}</p>${on?'':`<p>Cards, gifts, food and shopping, all in one place.</p><button class="btn start" data-do="blank">Start my planner</button><p class="sub" style="font-size:16px;font-weight:400">Free, with no account. Your lists are saved on this phone.</p>`}</div>
-  <div class="sheet">${more('d-have','I already have a planner',`<p>Paste the private link you were sent:</p><form class="add" data-paste><input class="f" id="j-link" aria-label="Private link" placeholder="Private link" autocomplete="off"><button>Open</button></form><p>Or load a backup file from your old phone:</p>${loadBtn('Load a backup file')}`)}${googleSetup()}</div>`}
-function backup(){const on=store.linked;return`<div class="sheet" style="margin-top:28px"><h2>Backup</h2>${on?'':store.due?'<p class="nudge"><b>Time to save a backup.</b> If this phone is lost or its browser data is cleared, your lists go too.</p>':''}<p id="backup" role="status">${esc(store.words())}</p>
+function welcome(){const on=store.linked;return`<div class="sheet cover"><h1>Christmas Planner</h1><p id="backup" ${on?'':'hidden'}>${esc(store.words())}</p>${on?'':`<p>Cards, gifts, food and shopping, all in one place.</p><button class="btn start" data-do="blank">Start my planner</button><p class="sub" style="font-size:16px;font-weight:400">Free, with no account. Your lists are saved on this device.</p>`}</div>
+  <div class="sheet">${more('d-have','I already have a planner',`<p>Paste the private link you were sent:</p><form class="add" data-paste><input class="f" id="j-link" aria-label="Private link" placeholder="Private link" autocomplete="off"><button>Open</button></form><p>Or load a backup file from your old device:</p>${loadBtn('Load a backup file')}`)}${googleSetup()}</div>`}
+function backup(){const on=store.linked;return`<div class="sheet" style="margin-top:28px"><h2>Backup</h2>${on?'':store.due?'<p class="nudge"><b>Time to save a backup.</b> If this device is lost or its browser data is cleared, your lists go too.</p>':''}<p id="backup" role="status">${esc(store.words())}</p>
   ${on?`<div class="ticks"><button class="btn" data-do="sync">Back up now</button><button class="btn" data-do="share">Copy private link</button></div><p class="sub" style="margin-top:8px">Open the private link on another phone to use the same lists there. Anyone with it can see and change everything.</p>`:''}
   <div class="ticks" style="margin:10px 0"><button class="btn" data-do="save">Save a backup file</button>${loadBtn('Load a backup file')}</div>${on?'':googleSetup()}</div>
   <div class="sheet" style="margin-top:28px"><h2>Tell a friend</h2><p>Send them their own empty planner. They won’t see any of your lists.</p><button class="btn" data-do="friend">Copy link for a friend</button></div>`}
@@ -329,7 +329,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
   else if(d.do==='blank'){store.blank();draw(true)}
   else if(d.do==='share')navigator.clipboard.writeText(store.share()).then(()=>toast('Private link copied'),()=>toast('Couldn’t copy. Copy the address from your browser instead'));
   else if(d.do==='friend')navigator.clipboard.writeText(location.origin+location.pathname).then(()=>toast('Link copied. It opens an empty planner'),()=>toast('Couldn’t copy. The address is '+location.host+location.pathname));
-  else if(d.do==='save'){const f=store.file(),ok=()=>{store.filed();draw(true)};if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).then(ok,()=>{});else{ok();const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}}
+  else if(d.do==='save'){const f=store.file(),done=t=>{store.filed();draw(true);toast(t)};
+    // most devices save to Downloads; iPhones and iPads use the share sheet, where "Save to Files" lives
+    const down=()=>{try{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);done('Backup saved. Look in your Downloads folder')}catch{toast('Couldn’t save the backup file. Try opening the planner in Chrome')}};
+    const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+    if(apple&&navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).then(()=>done('Backup saved'),e=>{if(e?.name==='AbortError')toast('Backup not saved');else down()});else down()}
   else if(d.do==='retry'){say('');flushAll()}});
 
 /* ---------- press and hold a name to move it ---------- */

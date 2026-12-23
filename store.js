@@ -30,10 +30,10 @@ function change(patch){file.since||=Date.now();file.edits++;keep();merge(S,cl(pa
 
 const words=()=>{
   if(full)return'This phone’s storage is full, so changes may not be kept.';
-  if(!link)return'Your lists are saved on this phone. '+(file.saved?'Last backup file: '+new Date(file.saved).toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'.':'No backup file saved yet.');
+  if(!link)return'Your lists are saved on this device. '+(file.saved?'Last backup file: '+new Date(file.saved).toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'.':'No backup file saved yet.');
   if(state==='key')return'Google Sheets didn’t accept the passcode. Check it and connect again.';
   if(state==='busy')return'Backing up…';
-  if(any(out))return state==='fail'?'Can’t reach Google Sheets. Changes are safe on this phone and will be sent later.':'Changes waiting to back up…';
+  if(any(out))return state==='fail'?'Can’t reach Google Sheets. Changes are safe on this device and will be sent later.':'Changes waiting to back up…';
   if(state==='fail')return'Can’t reach Google Sheets just now.';
   return at?'Backed up to Google Sheets, '+new Date(at).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'Connecting…'};
 const tell=()=>{const e=document.getElementById('backup');if(e)e.textContent=words()};
