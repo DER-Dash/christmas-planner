@@ -6,6 +6,7 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const merge=(a,b)=>{for(const k of Object.keys(b))if(k!=='__proto__')isO(b[k])?merge(isO(a[k])?a[k]:(a[k]={}),b[k]):a[k]=b[k];return a};
 const cl=structuredClone,any=o=>Object.keys(o).length>0;
+const FKEY='christmas-planner-file';let file=read(FKEY,{since:0,saved:0,edits:0});const keep=()=>{try{localStorage.setItem(FKEY,JSON.stringify(file))}catch{}};
 let {S={},out={},at=0}=read(KEY,{}),link=read(LINK,null),flying=null,cb,timer,state='',full=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,out:flying?merge(cl(flying),cl(out)):out,at}));full=false}catch{full=true}tell()};
 const snap=()=>({docs:Object.keys(S).map(id=>({id,data:()=>cl(S[id])})),metadata:{fromCache:false}});
@@ -25,11 +26,11 @@ async function sync(){
     if(any(out))soon(1500)
   }catch(e){out=merge(flying||{},out);flying=null;state=e.why==='key'?'key':'fail';save();if(any(out)&&state==='fail')soon(30000)}}
 const soon=ms=>{clearTimeout(timer);timer=setTimeout(sync,ms)};
-function change(patch){merge(S,cl(patch));merge(out,cl(patch));save();show();soon(1500)}
+function change(patch){file.since||=Date.now();file.edits++;keep();merge(S,cl(patch));merge(out,cl(patch));save();show();soon(1500)}
 
 const words=()=>{
   if(full)return'This phone’s storage is full, so changes may not be kept.';
-  if(!link)return'Saved on this phone only. Not backed up yet.';
+  if(!link)return'Your lists are saved on this phone. '+(file.saved?'Last backup file: '+new Date(file.saved).toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'.':'No backup file saved yet.');
   if(state==='key')return'Google Sheets didn’t accept the passcode. Check it and connect again.';
   if(state==='busy')return'Backing up…';
   if(any(out))return state==='fail'?'Can’t reach Google Sheets. Changes are safe on this phone and will be sent later.':'Changes waiting to back up…';
@@ -38,6 +39,9 @@ const words=()=>{
 const tell=()=>{const e=document.getElementById('backup');if(e)e.textContent=words()};
 
 window.store={words,sync,
+  // nudge once there is something worth keeping and it has been a while
+  get due(){return!link&&(file.edits>=40||file.edits>3&&Date.now()-(file.saved||file.since)>7*864e5)},
+  filed(){file={since:file.since,saved:Date.now(),edits:0};keep()},
   get empty(){return!any(S)},get linked(){return!!link},
   share:()=>location.origin+location.pathname+hash(link),
   open(t){const l=parse(t);if(l)connect(l);return!!l},

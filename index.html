@@ -83,6 +83,9 @@ input[type=checkbox]:checked::after{content:"";width:8px;height:15px;border:soli
 .gap{background:var(--pale);border:2px dashed var(--line)}
 .full{width:100%;margin:10px 0}.pick{display:grid;gap:6px;margin:12px 0}.pick .tick span{overflow-wrap:anywhere}
 .btn:disabled{opacity:.35;cursor:default}
+.start{font-size:22px;min-height:60px;width:100%;max-width:320px;margin:14px 0 4px}
+details{border-top:1.5px solid var(--thin)}details:first-child{border:0}summary{font-weight:700;font-size:18px;min-height:48px;padding:11px 0;cursor:pointer}details[open]{padding-bottom:12px}
+details a{color:var(--red)}.nudge{background:var(--pale);border:1.5px solid var(--line);padding:10px 12px;margin:0 0 10px}
 .lt{background:none;border:0;text-decoration:underline;color:var(--red);font-weight:700;padding:0 4px;justify-self:start}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 22px}
 .empty{color:var(--soft);margin:12px 0}
@@ -257,10 +260,14 @@ function menu(k,t,parts){const R=dayRow(),D_=R.find(d=>d.id===day)||R.find(d=>!d
 /* ---------- first visit, and backup ---------- */
 const joinForm=()=>`<form class="form" data-join><label class="wide">Google web app address<input class="f" id="j-url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="wide">Passcode<input class="f" id="j-key" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn wide">Connect to Google Sheets</button></form>`;
 const loadBtn=t=>`<label class="btn file">${t}<input type="file" id="file" accept=".json,.txt,application/json,text/plain"></label>`;
-function welcome(){return`<div class="sheet cover"><h1>Christmas Planner</h1><p id="backup">${store.linked?esc(store.words()):'Let’s set up your lists'}</p></div>
-  <div class="sheet"><h2>Set up</h2><p>Were you sent a private link? Open it, or paste it here.</p><form class="add" data-paste><input class="f" id="j-link" aria-label="Private link" placeholder="Paste your private link" autocomplete="off"><button>Open</button></form>
-  <p>Setting up the Google Sheet yourself?</p>${joinForm()}<div class="ticks">${loadBtn('Load a backup file')}<button class="lt" data-do="blank">Start with empty lists</button></div></div>`}
-function backup(){return`<div class="sheet" style="margin-top:28px"><h2>Backup</h2><p id="backup" role="status">${esc(store.words())}</p>${store.linked?`<div class="ticks"><button class="btn" data-do="sync">Back up now</button><button class="btn" data-do="share">Copy private link</button></div><p class="sub" style="margin-top:8px">Open the private link on another phone to use the same lists there. Anyone with it can see and change everything.</p>`:joinForm()}<div class="ticks" style="margin-top:10px"><button class="btn" data-do="save">Save a backup file</button>${loadBtn('Load a backup file')}</div></div>`}
+const more=(id,t,body)=>`<details id="${id}"><summary>${t}</summary>${body}</details>`;
+const googleSetup=()=>more('d-google','Back up to your own Google Sheet',`<p>This takes some setting up. Follow the <a href="https://github.com/DER-Dash/christmas-planner#google-sheets-backup" target="_blank" rel="noopener">setup steps</a>, then enter the address and passcode here.</p>${joinForm()}`);
+function welcome(){const on=store.linked;return`<div class="sheet cover"><h1>Christmas Planner</h1><p id="backup" ${on?'':'hidden'}>${esc(store.words())}</p>${on?'':`<p>Cards, gifts, food and shopping, all in one place.</p><button class="btn start" data-do="blank">Start my planner</button><p class="sub" style="font-size:16px;font-weight:400">Free, with no account. Your lists are saved on this phone.</p>`}</div>
+  <div class="sheet">${more('d-have','I already have a planner',`<p>Paste the private link you were sent:</p><form class="add" data-paste><input class="f" id="j-link" aria-label="Private link" placeholder="Private link" autocomplete="off"><button>Open</button></form><p>Or load a backup file from your old phone:</p>${loadBtn('Load a backup file')}`)}${googleSetup()}</div>`}
+function backup(){const on=store.linked;return`<div class="sheet" style="margin-top:28px"><h2>Backup</h2>${on?'':store.due?'<p class="nudge"><b>Time to save a backup.</b> If this phone is lost or its browser data is cleared, your lists go too.</p>':''}<p id="backup" role="status">${esc(store.words())}</p>
+  ${on?`<div class="ticks"><button class="btn" data-do="sync">Back up now</button><button class="btn" data-do="share">Copy private link</button></div><p class="sub" style="margin-top:8px">Open the private link on another phone to use the same lists there. Anyone with it can see and change everything.</p>`:''}
+  <div class="ticks" style="margin:10px 0"><button class="btn" data-do="save">Save a backup file</button>${loadBtn('Load a backup file')}</div>${on?'':googleSetup()}</div>
+  <div class="sheet" style="margin-top:28px"><h2>Tell a friend</h2><p>Send them their own empty planner. They won’t see any of your lists.</p><button class="btn" data-do="friend">Copy link for a friend</button></div>`}
 
 /* ---------- drawing ---------- */
 const typing=()=>{const e=document.activeElement;return main.contains(e)&&e.matches('textarea,select,input:not([type=checkbox])')};
@@ -269,7 +276,7 @@ function draw(force){
   if(!ready)return;if(drag||!force&&(typing()||down)){late=true;return}late=false;
   const a=document.activeElement,id=main.contains(a)&&a.id,sel=id&&a.selectionStart!=null&&a.type!=='checkbox'?[a.selectionStart,a.selectionEnd]:null;
   const drafts=[...main.querySelectorAll('.add input')].filter(e=>e.type==='checkbox'?e.checked:e.value).map(e=>[e.id,e.value]),y=scrollY,rx=drawn===view?['fl','rels'].map(i=>[i,$(i)?.scrollLeft||0]):[];drawn=view;
-  main.innerHTML=V[view]();drafts.forEach(([i,v])=>{const e=$(i);if(e)e.type==='checkbox'?e.checked=true:e.value=v});
+  const wide=[...main.querySelectorAll('details[open]')].map(e=>e.id);main.innerHTML=V[view]();wide.forEach(i=>$(i)?.setAttribute('open',''));drafts.forEach(([i,v])=>{const e=$(i);if(e)e.type==='checkbox'?e.checked=true:e.value=v});
   $('nav').innerHTML=TABS.map(([k,t,p])=>`<button data-go="${k}" ${(GROUP[view]||view)===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</button>`).join('');
   if(view==='cards')find();rx.forEach(([i,x])=>{if($(i))$(i).scrollLeft=x});
   if(id&&$(id)){$(id).focus({preventScroll:true});if(sel)try{$(id).setSelectionRange(...sel)}catch{}}scrollTo(0,y)}
@@ -293,8 +300,8 @@ main.addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.
     draw(true)}});
 main.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target.matches('.newgift [data-f]:not([type=checkbox])'))return;const L=[...e.target.form.querySelectorAll('[data-f]:not([type=checkbox])')],n=L[L.indexOf(e.target)+1];if(n){e.preventDefault();n.focus()}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-  if(f.matches('[data-join]')){toast(store.join($('j-url').value,$('j-key').value)?'Connecting to Google Sheets…':'Check the address and passcode');document.activeElement.blur();draw(true);return}
-  if(f.matches('[data-paste]')){toast(store.open($('j-link').value)?'Opening your lists…':'That doesn’t look like the private link');document.activeElement.blur();draw(true);return}
+  if(f.matches('[data-join]')){const ok=store.join($('j-url').value,$('j-key').value);toast(ok?'Connecting to Google Sheets…':'Check the address and passcode');if(!ok)return;document.activeElement.blur();draw(true);return}
+  if(f.matches('[data-paste]')){const ok=store.open($('j-link').value);toast(ok?'Opening your lists…':'That doesn’t look like the private link');if(!ok)return;document.activeElement.blur();draw(true);return}
   const i=f.querySelector('input'),v=i.value.trim();if(!v){i.focus();return}
   const p=f.dataset.add,id=uid();const more={};f.querySelectorAll('[data-f]').forEach(x=>{if(x.type==='checkbox'){if(x.checked)more[x.dataset.f]=true;x.checked=false;return}if(x!==i&&x.value.trim())more[x.dataset.f]=x.value.trim();x.value=''});put(p+'.'+id,{n:Date.now(),[f.dataset.key]:v,...more},1);i.value='';
   if(p.endsWith('.days')){if(/christmas eve/i.test(v))put(p+'.'+id+'.n',-1,1);day=id;newd=editd=false;document.activeElement.blur();draw(true);reveal();return}if(p==='cards.groups'){grp=pick=id;newg=false;q='';document.activeElement.blur();draw(true);scrollTo(0,0);return}if(p==='cards.items'){if(get('cards.groups.'+grp))put(p+'.'+id+'.gs.'+grp,true,1);filter.cards='all';q='';open=id}if(p==='stockings.items')filter.stockings='all';if(p==='received.items')filter.received='all';if(p==='gifts.items'){filter.gifts=rel='all';open=id}if(p==='received.items')open=id;
@@ -321,7 +328,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
   else if(d.do==='sync')store.sync();
   else if(d.do==='blank'){store.blank();draw(true)}
   else if(d.do==='share')navigator.clipboard.writeText(store.share()).then(()=>toast('Private link copied'),()=>toast('Couldn’t copy. Copy the address from your browser instead'));
-  else if(d.do==='save'){const f=store.file();if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}}
+  else if(d.do==='friend')navigator.clipboard.writeText(location.origin+location.pathname).then(()=>toast('Link copied. It opens an empty planner'),()=>toast('Couldn’t copy. The address is '+location.host+location.pathname));
+  else if(d.do==='save'){const f=store.file(),ok=()=>{store.filed();draw(true)};if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).then(ok,()=>{});else{ok();const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}}
   else if(d.do==='retry'){say('');flushAll()}});
 
 /* ---------- press and hold a name to move it ---------- */
