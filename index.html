@@ -71,6 +71,11 @@ input[type=checkbox]:checked::after{content:"";width:8px;height:15px;border:soli
 .add{display:flex;gap:8px;margin:10px 0 4px}.add button,.btn{background:var(--ink);color:var(--sheet);font-weight:700;flex:none;padding:0 16px}
 .file{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;position:relative}.file input{position:absolute;inset:0;opacity:0;width:100%}.file:focus-within{outline:3px solid var(--red)}
 .newgift{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;border-top:1.5px solid var(--line);padding-top:10px}.newgift [data-f=t],.newgift button{grid-column:1/-1}
+.slide{flex-wrap:nowrap;overflow-x:auto;margin:8px 0;padding-bottom:4px}.slide button{flex:none}
+.seg.small{border-width:1.5px;margin-bottom:6px}
+[data-item]>.top,[data-item]>.sub,[data-item]>.band{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.moving [data-item]>:not(.top,.band){display:none}.moving [data-item]{padding-block:0}main.moving{padding-bottom:100vh}
+.held{position:relative;z-index:4;background:var(--green);outline:3px solid var(--line);padding-inline:8px;box-shadow:0 6px 0 #0004}
 .lt{background:none;border:0;text-decoration:underline;color:var(--red);font-weight:700;padding:0 4px;justify-self:start}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 22px}
 .empty{color:var(--soft);margin:12px 0}
@@ -146,12 +151,16 @@ const giftAdder=p=>{const k='a-'+p.replace(/\./g,'-'),f=(n,ph,x)=>`<input class=
   return`<form class="add newgift" data-add="${p}" data-key="t"><b class="wide">Add a gift</b>${f('t','Gift','enterkeyhint="next"')}${f('store','Store bought from','enterkeyhint="next"')}${f('price','£','inputmode="decimal" enterkeyhint="done"')}<button>Add gift</button></form>`};
 const lines=(p,ph,check=true)=>list(p).map(i=>`<div class="line ${check&&i.done?'done':''}">${check?`<label><input type="checkbox" id="${fid(i.p)}-d" data-p="${i.p}.done" aria-label="Done: ${esc(i.t)}" ${i.done?'checked':''}></label>`:''}<input class="f" id="${fid(i.p)}" data-p="${i.p}.t" value="${esc(i.t)}" aria-label="Item">${del(i.p,i.t)}</div>`).join('')+adder(p,ph);
 const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-go="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
-const chips=(cur,o)=>`<div class="chips">${o.map(([v,t])=>`<button data-filter="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
+const chips=(cur,o)=>`<div class="chips slide" id="fl" role="group" aria-label="Show">${o.map(([v,t])=>`<button data-filter="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
 
-let view='home',open='',shown='',filter={cards:'all',gifts:'all'},q='',firstCopy;
+let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},q='',firstCopy;
 const TABS=[['home','Home','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'],['cards','Cards','<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'],['gifts','Gifts','<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4s4-2 5 3c1-5 5-5 5-3s-2 3-5 3"/>'],['dinner','Food','<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>'],['notes','Notes','<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>']];
 const GROUP={stockings:'gifts',received:'gifts',tea:'dinner',shopping:'dinner'};
 const AISLES=[['butchers','Butchers'],['fresh','Fresh food'],['bakery','Bakery'],['frozen','Frozen food'],['cupboard','Food cupboard'],['drinks','Drinks'],['household','Household'],['other','Other']];
+
+try{sort=JSON.parse(localStorage.getItem('christmas-planner-sort'))||{}}catch{}
+const order=L=>sort[view]==='az'?[...L].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'en-GB',{sensitivity:'base'})):L;
+const sorter=()=>`<div class="seg small">${[['','My order'],['az','A to Z']].map(([v,t])=>`<button data-sort="${v}" aria-pressed="${(sort[view]||'')===v}">${t}</button>`).join('')}</div><p class="sub">${sort[view]?'Showing A to Z. Your own order is kept.':'Press and hold a name, then drag it up or down.'}</p>`;
 
 /* ---------- sums used in more than one place ---------- */
 const cards=()=>list('cards.items'),people=()=>list('gifts.items');
@@ -177,11 +186,11 @@ home(){
   ${job('received','Thank-yous sent',t.filter(x=>x.thanks).length,t.length,t.length?'':'Write presents down as they’re opened')}
   </div></div>${backup()}`},
 cards(){
-  const c=cards(),f=filter.cards,ys=x=>x.y?.[Y]||{},left=c.filter(x=>!ys(x).sent).length;
-  const L=c.filter(x=>x.id===open||(f==='all'||(f==='send'?!ys(x).sent:f==='got'?ys(x).received:!x.address)));
+  const c=cards(),f=filter.cards,ys=x=>x.y?.[Y]||{},cf={all:()=>true,send:x=>!ys(x).sent,sent:x=>ys(x).sent,got:x=>ys(x).received,nogot:x=>!ys(x).received,addr:x=>!x.address,note:x=>x.note},cn=k=>c.filter(cf[k]).length;
+  const L=c.filter(x=>x.id===open||cf[f](x));
   return`<div class="sheet"><h2>Christmas Card List</h2><input class="f" type="search" id="q" value="${esc(q)}" placeholder="Search names or places" aria-label="Search cards">
-  ${chips(f,[['all',`All ${c.length}`],['send',`To send ${left}`],['got','Received'],['addr','No address']])}
-  ${L.map(x=>`<div class="row" data-find="${esc((x.name+' '+(x.address||'')+' '+(x.note||'')).toLowerCase())}">
+  ${chips(f,[['all',`All ${c.length}`],['send',`To send ${cn('send')}`],['sent',`Sent ${cn('sent')}`],['got',`Received ${cn('got')}`],['nogot',`Not received ${cn('nogot')}`],['addr',`No address ${cn('addr')}`],['note',`Has a note ${cn('note')}`]])}${sorter()}
+  ${order(L).map(x=>`<div class="row" data-item="${x.p}" data-find="${esc((x.name+' '+(x.address||'')+' '+(x.note||'')).toLowerCase())}">
     <button class="top" data-open="${x.id}" aria-expanded="${open===x.id}"><span>${esc(x.name||'New name')}</span>${open===x.id?I.up:I.down}</button>
     ${open===x.id?`<div class="form">${field(x.p+'.name','Name',{wide:1})}${field(x.p+'.address','Address',{wide:1,area:1})}${field(x.p+'.note','Note',{wide:1})}<button class="lt" data-del="${x.p}" data-what="${esc(x.name)}">Remove from list</button></div>`
     :`<p class="sub">${x.note?`<i>${esc(x.note)}</i>${x.address?'<br>':''}`:''}${esc(x.address)}</p>`}
@@ -189,10 +198,14 @@ cards(){
   <p class="empty" id="none" hidden>No cards match that search.</p>${adder('cards.items','Add a name','name')}</div>`},
 gifts(){
   const P=people(),f=filter.gifts,buy=p=>{const g=gifts(p.p);return!g.length||g.some(x=>!x.bought)},wrap=p=>gifts(p.p).some(x=>x.bought&&!x.wrapped),last=String(Y-1);
-  const L=P.filter(p=>p.id===open||(f==='all'||(f==='buy'?buy(p):wrap(p))));
-  return seg('gifts',SG)+`<div class="sheet"><h2>Gift Planner</h2>${chips(f,[['all',`All ${P.length}`],['buy',`To buy ${P.filter(buy).length}`],['wrap',`To wrap ${P.filter(wrap).length}`]])}
-  ${L.map(p=>{const on=open===p.id,hid=p.secret&&shown!==p.id,y=yr(p.p),old=gifts(p.p,last);
-   return`<div class="row"><button class="top" data-open="${p.id}" aria-expanded="${on}"><span>${esc(p.name||'New name')}</span>${on?I.up:I.down}</button>
+  const tot=p=>gifts(p.p).reduce((a,x)=>a+num(x.price),0),bud=p=>num(get(yr(p.p)+'.budget')),key=p=>String(p.rel||'').trim();
+  const gf={all:()=>true,none:p=>!gifts(p.p).length,buy,wrap,done:p=>{const g=gifts(p.p);return g.length&&g.every(x=>x.bought&&x.wrapped)},over:p=>bud(p)&&tot(p)>bud(p)},gn=k=>P.filter(gf[k]).length;
+  const rels=[...new Set(P.map(key).filter(Boolean))].sort((a,b)=>a.localeCompare(b));if(!rels.includes(rel))rel='all';
+  const L=P.filter(p=>p.id===open||(gf[f](p)&&(rel==='all'||key(p)===rel)));
+  return seg('gifts',SG)+`<div class="sheet"><h2>Gift Planner</h2>${chips(f,[['all',`All ${P.length}`],['none',`No gift yet ${gn('none')}`],['buy',`To buy ${gn('buy')}`],['wrap',`To wrap ${gn('wrap')}`],['done',`All done ${gn('done')}`],['over',`Over budget ${gn('over')}`]])}
+  ${rels.length>1?`<div class="chips slide" id="rels" role="group" aria-label="Relationship">${['all',...rels].map(v=>`<button data-rel="${esc(v)}" aria-pressed="${rel===v}">${v==='all'?'Everyone':esc(v)}</button>`).join('')}</div>`:''}${sorter()}
+  ${order(L).map(p=>{const on=open===p.id,hid=p.secret&&shown!==p.id,y=yr(p.p),old=gifts(p.p,last);
+   return`<div class="row" data-item="${p.p}"><button class="top" data-open="${p.id}" aria-expanded="${on}"><span>${esc(p.name||'New name')}</span>${on?I.up:I.down}</button>
    <p class="sub">${esc(p.rel)}${p.rel?' · ':''}<span id="sum-${p.id}">${hid?'Secret':giftLine(p)}</span></p>
    ${!on?'':hid?`<div class="form"><p class="wide" style="margin:0">These gifts are covered so nobody spots them by accident.</p><button class="btn" data-show="${p.id}">Show them</button></div>`
    :`<div class="form">${field(p.p+'.name','Name')}${field(p.p+'.rel','Relationship')}${field(y+'.age','Age')}${field(y+'.budget','Budget £',{dec:1})}${field(y+'.ideas','Ideas',{wide:1,area:1})}
@@ -200,12 +213,14 @@ gifts(){
    ${gifts(p.p).map(g=>`<div class="gift"><input class="f" id="${fid(g.p)}" data-p="${g.p}.t" value="${esc(g.t)}" aria-label="Gift" style="font-weight:700">${del(g.p,g.t)}<input class="f" id="${fid(g.p)}-s" data-p="${g.p}.store" value="${esc(g.store)}" placeholder="Store bought from" aria-label="Store bought from"><input class="f" id="${fid(g.p)}-c" data-p="${g.p}.price" value="${esc(g.price)}" placeholder="£" inputmode="decimal" aria-label="Price in pounds"><div class="ticks wide">${tick(g.p+'.bought','Purchased')}${tick(g.p+'.wrapped','Wrapped')}</div></div>`).join('')}
    <div class="wide">${giftAdder(y+'.gifts')}</div>
    <div class="wide">${tick(p.p+'.secret','Keep these gifts covered')}</div>
-   <button class="lt wide" data-del="${p.p}" data-what="${esc(p.name)}">Remove ${esc(p.name)}</button></div>`}</div>`}).join('')||'<p class="empty">Nobody here. All done!</p>'}
+   <button class="lt wide" data-del="${p.p}" data-what="${esc(p.name)}">Remove ${esc(p.name)}</button></div>`}</div>`}).join('')||'<p class="empty">Nobody matches those buttons.</p>'}
   ${adder('gifts.items','Add a person','name')}</div>`},
-stockings(){return seg('stockings',SG)+`<div class="sheet"><h2>Stocking List</h2>${list('stockings.items').map(s=>`<div class="band">${esc(s.name)}</div><div class="form">${field(s.p+'.name','Name')}${field(yr(s.p)+'.age','Age')}</div>${lines(yr(s.p)+'.items','Add a stocking filler')}<button class="lt" data-del="${s.p}" data-what="${esc(s.name)}’s stocking">Remove stocking</button>`).join('')}${adder('stockings.items','Add a stocking for…','name')}</div>`},
-received(){return seg('received',SG)+`<div class="sheet"><h2>Gifts Received</h2>${list('received.items').map(r=>{const L=list(yr(r.p)+'.items'),on=open===r.id;
-  return`<button class="band top" style="padding:7px 10px" data-open="${r.id}" aria-expanded="${on}"><span>${esc(r.name)}</span>${L.length?`${L.filter(x=>x.thanks).length} of ${L.length} thanked`:''}${on?I.up:I.down}</button>
-  ${on?`<div class="form">${L.map(i=>`<div class="gift"><input class="f" id="${fid(i.p)}-f" data-p="${i.p}.from" value="${esc(i.from)}" aria-label="From" placeholder="From" style="font-weight:700">${del(i.p,'gift from '+(i.from||''))}<input class="f wide" id="${fid(i.p)}-g" data-p="${i.p}.gift" value="${esc(i.gift)}" placeholder="Gift received" aria-label="Gift received"><div class="ticks wide">${tick(i.p+'.thanks','Thank you sent')}</div></div>`).join('')}<div class="wide">${adder(yr(r.p)+'.items','Who is it from?','from')}</div><button class="lt wide" data-del="${r.p}" data-what="${esc(r.name)}’s list">Remove ${esc(r.name)}’s list</button></div>`:''}`}).join('')}${adder('received.items','Add someone else’s presents','name')}</div>`},
+stockings(){const A=list('stockings.items'),it=s=>list(yr(s.p)+'.items'),sf={all:()=>true,todo:s=>!it(s).length||it(s).some(i=>!i.done),done:s=>it(s).length&&it(s).every(i=>i.done)},f=filter.stockings;
+  return seg('stockings',SG)+`<div class="sheet"><h2>Stocking List</h2>${chips(f,[['all',`All ${A.length}`],['todo',`Still to fill ${A.filter(sf.todo).length}`],['done',`Filled ${A.filter(sf.done).length}`]])}${sorter()}${order(A.filter(sf[f])).map(s=>`<div data-item="${s.p}"><div class="band">${esc(s.name)}</div><div class="form">${field(s.p+'.name','Name')}${field(yr(s.p)+'.age','Age')}</div>${lines(yr(s.p)+'.items','Add a stocking filler')}<button class="lt" data-del="${s.p}" data-what="${esc(s.name)}’s stocking">Remove stocking</button></div>`).join('')||'<p class="empty">Nothing here.</p>'}${adder('stockings.items','Add a stocking for…','name')}</div>`},
+received(){const A=list('received.items'),it=r=>list(yr(r.p)+'.items'),rf={all:()=>true,todo:r=>it(r).some(i=>!i.thanks),done:r=>it(r).length&&it(r).every(i=>i.thanks),none:r=>!it(r).length},f=filter.received;
+  return seg('received',SG)+`<div class="sheet"><h2>Gifts Received</h2>${chips(f,[['all',`All ${A.length}`],['todo',`Thank-yous to send ${A.filter(rf.todo).length}`],['done',`All thanked ${A.filter(rf.done).length}`],['none',`Nothing yet ${A.filter(rf.none).length}`]])}${sorter()}${order(A.filter(r=>r.id===open||rf[f](r))).map(r=>{const L=list(yr(r.p)+'.items'),on=open===r.id;
+  return`<div data-item="${r.p}"><button class="band top" style="padding:7px 10px" data-open="${r.id}" aria-expanded="${on}"><span>${esc(r.name)}</span>${L.length?`${L.filter(x=>x.thanks).length} of ${L.length} thanked`:''}${on?I.up:I.down}</button>
+  ${on?`<div class="form">${L.map(i=>`<div class="gift"><input class="f" id="${fid(i.p)}-f" data-p="${i.p}.from" value="${esc(i.from)}" aria-label="From" placeholder="From" style="font-weight:700">${del(i.p,'gift from '+(i.from||''))}<input class="f wide" id="${fid(i.p)}-g" data-p="${i.p}.gift" value="${esc(i.gift)}" placeholder="Gift received" aria-label="Gift received"><div class="ticks wide">${tick(i.p+'.thanks','Thank you sent')}</div></div>`).join('')}<div class="wide">${adder(yr(r.p)+'.items','Who is it from?','from')}</div><button class="lt wide" data-del="${r.p}" data-what="${esc(r.name)}’s list">Remove ${esc(r.name)}’s list</button></div>`:''}</div>`}).join('')||'<p class="empty">Nobody here.</p>'}${adder('received.items','Add someone else’s presents','name')}</div>`},
 dinner(){return menu('dinner','Dinner',[['main','Main course','Add a dish'],['dessert','Dessert','Add a dessert']])},
 tea(){return menu('tea','Tea',[['buffet','Buffet','Add to the buffet']])},
 shopping(){const y=yr('shopping'),d=shopAll().filter(x=>x.done).length;return seg('shopping',SF)+`<div class="sheet"><h2>Shopping List</h2>${d?`<button class="lt" data-do="clear">Clear ${d} ticked</button>`:''}<div class="two">${AISLES.map(([k,t])=>`<section><div class="band">${t}</div>${lines(y+'.'+k,'Add an item')}</section>`).join('')}${[['dinner','For dinner'],['tea','For tea']].map(([k,t])=>list(yr(k)+'.shop').length?`<section><div class="band">${t}</div>${lines(yr(k)+'.shop','Add an item')}</section>`:'').join('')}</div></div>`},
@@ -225,14 +240,14 @@ function backup(){return`<div class="sheet" style="margin-top:28px"><h2>Backup</
 
 /* ---------- drawing ---------- */
 const typing=()=>{const e=document.activeElement;return main.contains(e)&&e.matches('textarea,select,input:not([type=checkbox])')};
-let late=false,down=false,lt;
+let late=false,down=false,lt,drag=null,drawn;
 function draw(force){
-  if(!ready)return;if(!force&&(typing()||down)){late=true;return}late=false;
+  if(!ready)return;if(drag||!force&&(typing()||down)){late=true;return}late=false;
   const a=document.activeElement,id=main.contains(a)&&a.id,sel=id&&a.selectionStart!=null&&a.type!=='checkbox'?[a.selectionStart,a.selectionEnd]:null;
-  const drafts=[...main.querySelectorAll('.add input')].filter(e=>e.value).map(e=>[e.id,e.value]),y=scrollY;
+  const drafts=[...main.querySelectorAll('.add input')].filter(e=>e.value).map(e=>[e.id,e.value]),y=scrollY,rx=drawn===view?['fl','rels'].map(i=>[i,$(i)?.scrollLeft||0]):[];drawn=view;
   main.innerHTML=V[view]();drafts.forEach(([i,v])=>{if($(i))$(i).value=v});
   $('nav').innerHTML=TABS.map(([k,t,p])=>`<button data-go="${k}" ${(GROUP[view]||view)===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</button>`).join('');
-  if(view==='cards')find();
+  if(view==='cards')find();rx.forEach(([i,x])=>{if($(i))$(i).scrollLeft=x});
   if(id&&$(id)){$(id).focus({preventScroll:true});if(sel)try{$(id).setSelectionRange(...sel)}catch{}}scrollTo(0,y)}
 const later=()=>{clearTimeout(lt);lt=setTimeout(()=>late&&draw(),350)};
 addEventListener('pointerdown',()=>down=true,true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{down=false;later()},true);
@@ -257,13 +272,15 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.matches('[data-paste]')){toast(store.open($('j-link').value)?'Opening your lists…':'That doesn’t look like the private link');document.activeElement.blur();draw(true);return}
   const i=f.querySelector('input'),v=i.value.trim();if(!v){i.focus();return}
   const p=f.dataset.add,id=uid();const more={};f.querySelectorAll('[data-f]').forEach(x=>{if(x!==i&&x.value.trim())more[x.dataset.f]=x.value.trim();x.value=''});put(p+'.'+id,{n:Date.now(),[f.dataset.key]:v,...more},1);i.value='';
-  if(p==='cards.items'){filter.cards='all';q='';open=id}if(p==='gifts.items'){filter.gifts='all';open=id}if(p==='received.items')open=id;
+  if(p==='cards.items'){filter.cards='all';q='';open=id}if(p==='stockings.items')filter.stockings='all';if(p==='received.items')filter.received='all';if(p==='gifts.items'){filter.gifts=rel='all';open=id}if(p==='received.items')open=id;
   const k=i.id;draw(true);$(k)?.focus()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.go)go(d.go);
   else if(d.open){const at=b.getBoundingClientRect().top;open=open===d.open?'':d.open;shown='';draw(true);const n=main.querySelector(`[data-open="${d.open}"]`);if(n){scrollBy(0,n.getBoundingClientRect().top-at);n.focus({preventScroll:true})}}
   else if(d.show){shown=d.show;draw(true)}
   else if(d.filter){filter[view]=d.filter;open='';draw(true)}
+  else if(d.rel){rel=d.rel;open='';draw(true)}
+  else if(d.sort!==undefined){sort[view]=d.sort;try{localStorage.setItem('christmas-planner-sort',JSON.stringify(sort))}catch{}draw(true)}
   else if(d.del){put(d.del+'.x',true,1);if(d.del.endsWith('.'+open))open='';toast((d.what||'Item')+' removed',()=>put(d.del+'.x',false,1));draw(true)}
   else if(d.copy){const a=get(`${d.copy}.y.${Y-1}`);for(const k of['main','dessert','buffet'])for(const i of list(`${d.copy}.y.${Y-1}.${k}`))put(`${yr(d.copy)}.${k}.${uid()}`,{n:i.n,t:i.t});draw(true)}
   else if(d.do==='clear'){const L=[...AISLES.map(([k])=>yr('shopping')+'.'+k),yr('dinner')+'.shop',yr('tea')+'.shop'].flatMap(p=>list(p)).filter(i=>i.done);L.forEach(i=>put(i.p+'.x',true));toast(L.length+' cleared',()=>L.forEach(i=>put(i.p+'.x',false)));draw(true)}
@@ -272,6 +289,47 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.do==='share')navigator.clipboard.writeText(store.share()).then(()=>toast('Private link copied'),()=>toast('Couldn’t copy. Copy the address from your browser instead'));
   else if(d.do==='save'){const f=store.file();if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}}
   else if(d.do==='retry'){say('');flushAll()}});
+
+/* ---------- press and hold a name to move it ---------- */
+const kids=()=>[...main.querySelectorAll('[data-item]')].filter(e=>!e.hidden);
+let press=null,swallow=false;
+function place(p,prev,next){ // sits it straight after the name above it, in the full saved order
+  const root=p.split('.').slice(0,2).join('.'),A=list(root).filter(x=>x.p!==p),i=prev?A.findIndex(x=>x.p===prev):next?A.findIndex(x=>x.p===next)-1:-1;
+  const a=A[i]?.n,b=A[i+1]?.n,was=get(p+'.n');
+  let n=a!=null&&b!=null?(a+b)/2:a!=null?a+1:(b??1)-1;
+  if(n===a||n===b||a>b){const me={p},all=[...A.slice(0,i+1),me,...A.slice(i+1)];all.forEach((x,k)=>put(x.p+'.n',k+1,1));return null}
+  put(p+'.n',n,1);return()=>put(p+'.n',was,1)}
+function lift(){
+  const{el,y}=press;press=null;
+  if(sort[view]){toast('Tap “My order” first, then hold a name to move it');swallow=true;return}
+  const h=el.firstElementChild,at=h.getBoundingClientRect().top;
+  drag={el,y,from:kids().map(e=>e.dataset.item).join()};main.classList.add('moving');el.classList.add('held');
+  scrollBy(0,h.getBoundingClientRect().top-at);
+  const gap=at-h.getBoundingClientRect().top;if(gap>1){const s=document.createElement('div');s.style.height=gap+'px';kids()[0].before(s)} // keeps the name under the finger near the top of the page
+  navigator.vibrate?.(20);follow();roll()}
+function follow(){
+  const{el,y}=drag;el.style.transform='';const K=kids(),i=K.indexOf(el);
+  // neighbours move around the held name, so the browser never loses the finger
+  for(let k=i-1;k>=0;k--){const b=K[k].getBoundingClientRect();if(y<b.top+b.height/2)el.after(K[k]);else break}
+  if(kids().indexOf(el)===i)for(let k=i+1;k<K.length;k++){const b=K[k].getBoundingClientRect();if(y>b.top+b.height/2)el.before(K[k]);else break}
+  const b=el.getBoundingClientRect();el.style.transform=`translateY(${y-b.top-b.height/2}px)`}
+function roll(){if(!drag)return;const t=110,b=innerHeight-150,v=drag.y<t?(drag.y-t)/6:drag.y>b?(drag.y-b)/6:0;if(v){scrollBy(0,Math.max(-16,Math.min(16,v)));follow()}requestAnimationFrame(roll)}
+function drop(cancel){
+  clearTimeout(press?.t);press=null;if(swallow)setTimeout(()=>swallow=false,400);if(!drag)return;
+  const{el,from}=drag,K=kids(),i=K.indexOf(el),p=el.dataset.item,at=el.getBoundingClientRect().top;
+  drag=null;main.classList.remove('moving');swallow=true;setTimeout(()=>swallow=false,400);
+  if(!cancel&&K.map(e=>e.dataset.item).join()!==from){const back=place(p,K[i-1]?.dataset.item,K[i+1]?.dataset.item);toast((get(p+'.name')||'Name')+' moved',back)}
+  draw(true);const n=main.querySelector(`[data-item="${p}"]`);if(n)scrollBy(0,n.getBoundingClientRect().top-at)}
+const grip=t=>t.closest?.('input,textarea,select,label,.form,.add,.line,.lt')?null:t.closest?.('[data-item]');
+main.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;const el=grip(e.target);if(!el)return;clearTimeout(press?.t);press={el,y:e.clientY,x:e.clientX,t:setTimeout(lift,420)}});
+addEventListener('pointermove',e=>{if(!e.isPrimary)return;if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>9){clearTimeout(press.t);press=null}if(drag){drag.y=e.clientY;follow()}});
+addEventListener('pointerup',()=>drop());addEventListener('pointercancel',()=>drop(true));
+document.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(drag||press)e.preventDefault()});
+document.addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
+main.addEventListener('keydown',e=>{if(!e.altKey||!/^Arrow(Up|Down)$/.test(e.key)||sort[view])return;const el=grip(e.target);if(!el)return;e.preventDefault();
+  const K=kids(),i=K.indexOf(el),up=e.key==='ArrowUp';if(up?!i:i===K.length-1)return;const p=el.dataset.item,o=K.filter(x=>x!==el),j=up?i-1:i+1;
+  place(p,o[j-1]?.dataset.item,o[j]?.dataset.item);draw(true);main.querySelector(`[data-item="${p}"] button`)?.focus()});
 
 /* ---------- start ---------- */
 const stop=t=>{if(!ready)main.querySelector('p').textContent=t;else say(t)};
