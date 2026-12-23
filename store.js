@@ -1,3 +1,4 @@
+// Copyright (c) 2026 DER-Dash. All rights reserved.
 /* Keeps the planner on this phone, and backs it up to a private Google Sheet.
    No names or addresses live in this website: they come from the Sheet or a backup file. */
 (() => {

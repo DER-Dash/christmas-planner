@@ -1,3 +1,4 @@
+// Copyright (c) 2026 DER-Dash. All rights reserved.
 /* Christmas planner backup. Paste into Extensions > Apps Script in a new Google Sheet,
    then Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone.
    Anyone holding both the web app address and the passcode can read and change the planner. */

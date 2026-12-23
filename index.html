@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Copyright (c) 2026 DER-Dash. All rights reserved. Not licensed for copying, reuse or resale. -->
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Christmas planner</title>
 <meta name="robots" content="noindex">
@@ -86,6 +87,10 @@ input[type=checkbox]:checked::after{content:"";width:8px;height:15px;border:soli
 .start{font-size:22px;min-height:60px;width:100%;max-width:320px;margin:14px 0 4px}
 details{border-top:1.5px solid var(--thin)}details:first-child{border:0}summary{font-weight:700;font-size:18px;min-height:48px;padding:11px 0;cursor:pointer}details[open]{padding-bottom:12px}
 details a{color:var(--red)}.nudge{background:var(--pale);border:1.5px solid var(--line);padding:10px 12px;margin:0 0 10px}
+.quick{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:64px;font-size:20px;margin:0 0 28px;background:var(--red);color:light-dark(#fff,#111);border:4px solid var(--line)}
+.quick svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+form.newgift.form{border:1.5px solid var(--line);padding:12px}.so{font-size:20px;margin:20px 0 6px}.got{margin:0;padding:8px 0;border-bottom:1.5px solid var(--thin)}
+.copy{text-align:center;color:#fff;font-size:15px;margin:20px 0 0}
 .lt{background:none;border:0;text-decoration:underline;color:var(--red);font-weight:700;padding:0 4px;justify-self:start}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 22px}
 .empty{color:var(--soft);margin:12px 0}
@@ -166,9 +171,9 @@ const hint='<p class="sub">Press and hold an item, then drag it. You can drop it
 const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-go="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
 const chips=(cur,o)=>`<div class="chips slide" id="fl" role="group" aria-label="Show">${o.map(([v,t])=>`<button data-filter="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
 
-let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,day='xmas',newd=false,editd=false,q='',firstCopy;
+let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,qfor='',day='xmas',newd=false,editd=false,q='',firstCopy;
 const TABS=[['home','Home','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'],['cards','Cards','<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'],['gifts','Gifts','<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4s4-2 5 3c1-5 5-5 5-3s-2 3-5 3"/>'],['dinner','Food','<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>'],['notes','Notes','<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>']];
-const GROUP={stockings:'gifts',received:'gifts',tea:'dinner',shopping:'dinner'};
+const GROUP={present:'home',stockings:'gifts',received:'gifts',tea:'dinner',shopping:'dinner'};
 const AISLES=[['butchers','Butchers'],['fresh','Fresh food'],['bakery','Bakery'],['frozen','Frozen food'],['cupboard','Food cupboard'],['drinks','Drinks'],['household','Household'],['other','Other']];
 
 try{sort=JSON.parse(localStorage.getItem('christmas-planner-sort'))||{}}catch{}
@@ -193,6 +198,7 @@ home(){
   const job=(go,t,done,all,note)=>`<button data-go="${go}"><b>${t}</b><b>${all?`${done} of ${all}`:''}</b>${all?`<span class="bar"><i style="width:${done/all*100}%"></i></span>`:''}${note?`<span class="sub wide">${note}</span>`:''}</button>`;
   const ys=new Set([String(thisYear()),String(thisYear()+1),Y]);for(const d of['cards','gifts'])for(const i of list(d+'.items'))for(const k in i.y||{})ys.add(k);for(const d of['dinner','tea','shopping','notes'])for(const k in D[d]?.y||{})ys.add(k);
   return`<div class="sheet cover"><h1>Christmas Planner</h1><p>${n>1?n+' days to go':n===1?'It’s Christmas Eve':n===0?'Merry Christmas!':'Christmas '+Y+' is wrapped up'}</p><label>Year <select id="year">${[...ys].sort().map(y=>`<option ${y===Y?'selected':''}>${y}</option>`).join('')}</select></label></div>
+  <button class="btn quick" data-go="present"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4s4-2 5 3c1-5 5-5 5-3s-2 3-5 3"/></svg>Add a present we’ve opened</button>
   <div class="sheet"><h2>What’s left</h2><div class="jobs">
   ${job('cards','Cards sent',c.filter(x=>x.y?.[Y]?.sent).length,c.length)}
   ${job('gifts','Gifts bought',g.filter(x=>x.bought).length,g.length,noG?`${noG} ${noG===1?'person has':'people have'} no gift written down yet`:'')}
@@ -200,6 +206,13 @@ home(){
   ${job('shopping','Shopping done',s.filter(x=>x.done).length,s.length,s.length?'':'Nothing on the list yet')}
   ${job('received','Thank-yous sent',t.filter(x=>x.thanks).length,t.length,t.length?'':'Write presents down as they’re opened')}
   </div></div>${backup()}`},
+present(){
+  const P=list('received.items');if(qfor!=='new'&&!P.some(p=>p.id===qfor))qfor=P[0]?.id||'new';
+  const me=P.find(p=>p.id===qfor),L=me?list(yr(me.p)+'.items').reverse():[],names=[...new Set([...cards(),...people()].map(x=>x.name).filter(Boolean))];
+  const f=(n,t,h,x='')=>`<label class="wide">${t}<input class="f" id="qk-${n}" data-f="${n}" autocomplete="off" enterkeyhint="${h}" ${x}></label>`;
+  return`<div class="sheet"><h2>Add a present</h2><b id="qk-l">Who is it for?</b><div class="chips" role="group" aria-labelledby="qk-l">${P.map(p=>`<button data-for="${p.id}" aria-pressed="${qfor===p.id}">${esc(p.name)}</button>`).join('')}<button data-for="new" aria-pressed="${qfor==='new'}">+ Someone else</button></div>
+  <form class="add newgift form" data-quick>${me?'':f('name','Their name','next')}${f('from','Who is it from?','next','list="qk-names"')}${f('gift','What is it?','done')}<datalist id="qk-names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><label class="tick wide"><input type="checkbox" id="qk-thanks" data-f="thanks">Thank you sent</label><button>Add present</button></form>
+  ${L.length?`<h3 class="so">${esc(me.name)} so far: ${L.length}</h3>${L.slice(0,6).map(i=>`<p class="got"><b>${esc(i.gift||'Present')}</b>${i.from?' from '+esc(i.from):''}</p>`).join('')}<button class="lt" data-full="${me.id}">See or change the full list</button>`:''}</div>`},
 cards(){
   const all=cards(),G=list('cards.groups'),inG=(x,g)=>x.gs?.[g],mine=x=>G.filter(g=>inG(x,g.id)).map(g=>g.name);
   if(!G.some(g=>g.id===grp)&&!(grp==='none'&&G.length))grp='all';if(!G.some(g=>g.id===pick))pick='';
@@ -267,7 +280,7 @@ function welcome(){const on=store.linked;return`<div class="sheet cover"><h1>Chr
 function backup(){const on=store.linked;return`<div class="sheet" style="margin-top:28px"><h2>Backup</h2>${on?'':store.due?'<p class="nudge"><b>Time to save a backup.</b> If this device is lost or its browser data is cleared, your lists go too.</p>':''}<p id="backup" role="status">${esc(store.words())}</p>
   ${on?`<div class="ticks"><button class="btn" data-do="sync">Back up now</button><button class="btn" data-do="share">Copy private link</button></div><p class="sub" style="margin-top:8px">Open the private link on another phone to use the same lists there. Anyone with it can see and change everything.</p>`:''}
   <div class="ticks" style="margin:10px 0"><button class="btn" data-do="save">Save a backup file</button>${loadBtn('Load a backup file')}</div>${on?'':googleSetup()}</div>
-  <div class="sheet" style="margin-top:28px"><h2>Tell a friend</h2><p>Send them their own empty planner. They won’t see any of your lists.</p><button class="btn" data-do="friend">Copy link for a friend</button></div>`}
+  <div class="sheet" style="margin-top:28px"><h2>Tell a friend</h2><p>Send them their own empty planner. They won’t see any of your lists.</p><button class="btn" data-do="friend">Copy link for a friend</button></div><p class="copy">© 2026 DER-Dash. All rights reserved.</p>`}
 
 /* ---------- drawing ---------- */
 const typing=()=>{const e=document.activeElement;return main.contains(e)&&e.matches('textarea,select,input:not([type=checkbox])')};
@@ -300,6 +313,12 @@ main.addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.
     draw(true)}});
 main.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target.matches('.newgift [data-f]:not([type=checkbox])'))return;const L=[...e.target.form.querySelectorAll('[data-f]:not([type=checkbox])')],n=L[L.indexOf(e.target)+1];if(n){e.preventDefault();n.focus()}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.matches('[data-quick]')){const v=k=>$('qk-'+k)?.value.trim()||'',from=v('from'),gift=v('gift'),fresh=qfor==='new';
+    if(fresh&&!v('name')){toast('Add the name of who it’s for');$('qk-name').focus();return}
+    if(!from&&!gift){toast('Add who it’s from or what it is');$('qk-from').focus();return}
+    if(fresh){const n=v('name'),old=list('received.items').find(p=>p.name.toLowerCase()===n.toLowerCase());if(old)qfor=old.id;else{qfor=uid();put('received.items.'+qfor,{n:Date.now(),name:n},1)}}
+    const p=yr('received.items.'+qfor)+'.items.'+uid();put(p,{n:Date.now(),from,gift,...($('qk-thanks').checked?{thanks:true}:{})},1);
+    f.reset();draw(true);toast('Added to '+get('received.items.'+qfor+'.name')+'’s list',()=>put(p+'.x',true,1));$('qk-from').focus();return}
   if(f.matches('[data-join]')){const ok=store.join($('j-url').value,$('j-key').value);toast(ok?'Connecting to Google Sheets…':'Check the address and passcode');if(!ok)return;document.activeElement.blur();draw(true);return}
   if(f.matches('[data-paste]')){const ok=store.open($('j-link').value);toast(ok?'Opening your lists…':'That doesn’t look like the private link');if(!ok)return;document.activeElement.blur();draw(true);return}
   const i=f.querySelector('input'),v=i.value.trim();if(!v){i.focus();return}
@@ -315,6 +334,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
   else if(d.do==='newgroup'){newg=!newg;draw(true);if(newg)$('a-cards-groups')?.focus()}
   else if(d.do==='pick'){pick=grp;q='';draw(true);scrollTo(0,0)}
   else if(d.do==='picked'){pick=q='';filter.cards='all';draw(true);scrollTo(0,0)}
+  else if(d.for){qfor=d.for;draw(true);$(qfor==='new'?'qk-name':'qk-from')?.focus()}
+  else if(d.full){filter.received='all';go('received');open=d.full;draw(true);main.querySelector(`[data-open="${d.full}"]`)?.scrollIntoView({block:'center'})}
   else if(d.day){day=d.day;newd=editd=false;draw(true);reveal()}
   else if(d.do==='newday'){newd=!newd;draw(true);if(newd)main.querySelector('[data-add$=".days"] input')?.focus()}
   else if(d.do==='editday'){editd=!editd;draw(true)}

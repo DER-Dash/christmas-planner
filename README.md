@@ -18,3 +18,7 @@ Optional. It backs lists up automatically and lets two phones share them.
 6. In the planner, open "Back up to your own Google Sheet" and enter the address and passcode.
 
 The planner then offers a private link for a second phone. Anyone with that link can see and change the lists.
+
+## Copyright
+
+© 2026 DER-Dash. All rights reserved. See `LICENSE`.
