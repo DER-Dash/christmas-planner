@@ -66,9 +66,10 @@ function tabs(book, data, changed) {
   if (has(['cards'])) {
     const all = items((data.cards || {}).items), ys = {};
     all.forEach(c => years(c).forEach(y => ys[y] = 1));
-    const Y = Object.keys(ys).sort().reverse(), head = ['Name', 'Address', 'Note'];
+    const Y = Object.keys(ys).sort().reverse(), head = ['Name', 'Address', 'Note', 'Groups'];
+    const groups = (data.cards || {}).groups || {}, inGroups = c => Object.keys(c.gs || {}).filter(k => c.gs[k] && groups[k] && !groups[k].x).map(k => groups[k].name).join(', ');
     Y.forEach(y => head.push(y + ' sent', y + ' received'));
-    write(book, 'Cards', head, all.map(c => [c.name, c.address, c.note].concat(...Y.map(y => { const v = (c.y || {})[y] || {}; return [yes(v.sent), yes(v.received)]; }))));
+    write(book, 'Cards', head, all.map(c => [c.name, c.address, c.note, inGroups(c)].concat(...Y.map(y => { const v = (c.y || {})[y] || {}; return [yes(v.sent), yes(v.received)]; }))));
   }
   if (has(['gifts'])) {
     const rows = [];
@@ -99,6 +100,11 @@ function tabs(book, data, changed) {
       Object.keys(names).forEach(k => items(v[k]).forEach(i => rows.push([y, d[1], names[k], i.t, yes(i.done)])));
       if (v.notes) rows.push([y, d[1], 'Notes', v.notes, '']);
     }));
+    years(data.dinner).forEach(y => items(data.dinner.y[y].days).forEach(d => [['dinner', 'dinner'], ['tea', 'tea']].forEach(m => {
+      const v = d[m[0]] || {}, title = d.name + ' ' + m[1];
+      Object.keys(names).forEach(k => items(v[k]).forEach(i => rows.push([y, title, names[k], i.t, yes(i.done)])));
+      if (v.notes) rows.push([y, title, 'Notes', v.notes, '']);
+    })));
     write(book, 'Food and shopping', ['Year', 'List', 'Section', 'Item', 'Done'], rows);
   }
   if (has(['notes'])) write(book, 'Notes', ['Year', 'Notes'], years(data.notes).map(y => [y, data.notes.y[y].text]));
