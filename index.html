@@ -196,7 +196,7 @@ const hint='<p class="sub">Press and hold an item, then drag it. You can drop it
 const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-go="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
 const chips=(cur,o)=>`<div class="chips slide" id="fl" role="group" aria-label="Show">${o.map(([v,t])=>`<button data-filter="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
 
-let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,thx=null,lab={who:'all',type:'L7160',start:1},cooking=false,allDays=false,qfor='',day='xmas',newd=false,editd=false,q='',firstCopy;
+let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,thx=null,lab={who:'all',type:'L7160',start:1},cooking=false,sending=null,allDays=false,qfor='',day='xmas',newd=false,editd=false,q='',firstCopy;
 const TABS=[['home','Home','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'],['cards','Cards','<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'],['gifts','Gifts','<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4s4-2 5 3c1-5 5-5 5-3s-2 3-5 3"/>'],['dinner','Food','<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>'],['todo','To do','<path d="M4 5l2 2 3-4M4 12l2 2 3-4M4 19l2 2 3-4M12 6h8M12 13h8M12 20h8"/>']];
 const GROUP={present:'home',labels:'cards',notes:'todo',stockings:'gifts',received:'gifts',tea:'dinner',shopping:'dinner'};
 const AISLES=[['butchers','Butchers'],['fresh','Fresh food'],['bakery','Bakery'],['frozen','Frozen food'],['cupboard','Food cupboard'],['drinks','Drinks'],['household','Household'],['other','Other']];
@@ -351,12 +351,21 @@ shopping(){const R=dayRow(),d=thisDay(),every=allDays&&R.length>1,n=(every?shopA
   const menus=R.flatMap(x=>[[mealShop(x,'dinner'),x.name+' dinner'],[mealShop(x,'tea'),x.name+' tea']]);
   return foodTop('shopping')+`<div class="sheet"><h2>${every?'All Shopping':(d.p?esc(d.name):'Christmas')+' Shopping'}</h2>
   ${R.length>1?`<div class="seg small"><button data-all="" aria-pressed="${!every}">Just ${esc(d.name)}</button><button data-all="1" aria-pressed="${every}">All days</button></div>`:''}
-  ${every?`<p class="sub">Everything for every day. New items go on the ${esc(d.name)} list.</p>`:hint}${n?`<button class="lt" data-do="clear">Clear ${n} ticked</button>`:''}
+  ${every?`<p class="sub">Everything for every day. New items go on the ${esc(d.name)} list.</p>`:hint}${n?`<button class="lt" data-do="clear">Clear ${n} ticked</button>`:''}<div>${sendBox()}</div>
   <div class="two">${AISLES.map(([k,t])=>`<section><div class="band">${t}</div>${every?mixed(R.map(x=>[aisleRoot(x)+'.'+k,x.name]))+adder(root+'.'+k,'Add an item'):lines(root+'.'+k,'Add an item')}</section>`).join('')}
   ${every?(menus.some(([p])=>list(p).length)?`<section><div class="band">From the menus</div>${mixed(menus)}</section>`:''):[['dinner','For dinner'],['tea','For tea']].map(([k,t])=>list(mealShop(d,k)).length?`<section><div class="band">${t}</div>${lines(mealShop(d,k),'Add an item')}</section>`:'').join('')}</div></div>`},
 notes(){const p=yr('notes')+'.text';return seg('notes',ST)+`<div class="sheet narrow"><h2>Notes</h2><textarea class="f" id="notes" data-p="${p}" aria-label="Notes" placeholder="Write anything here">${esc(get(p))}</textarea></div>`}
 };
 const SG=[['gifts','To give'],['stockings','Stockings'],['received','Received']],ST=[['todo','To do'],['notes','Notes']],SF=[['dinner','Dinner'],['tea','Tea'],['shopping','Shopping']];
+/* ---------- send the shopping list to someone ---------- */
+const everyDay=()=>allDays&&dayRow().length>1;
+function listText(){const R=everyDay()?dayRow():[thisDay()],row=(t,ps)=>{const L=ps.flatMap(p=>list(p)).filter(i=>!i.done&&String(i.t||'').trim());return L.length?t+'\n'+L.map(i=>'- '+i.t.trim()).join('\n'):''};
+  const body=[...AISLES.map(([k,t])=>row(t,R.map(d=>aisleRoot(d)+'.'+k))),row('For the meals',R.flatMap(d=>[mealShop(d,'dinner'),mealShop(d,'tea')]))].filter(Boolean);
+  return body.length?(everyDay()?'Christmas shopping list':R[0].name+' shopping list')+'\n\n'+body.join('\n\n'):''}
+const mailLink=t=>'mailto:?subject='+encodeURIComponent(t.split('\n')[0].trim()||'Shopping list')+'&body='+encodeURIComponent(t.replace(/\r?\n/g,'\r\n'));
+const sendBox=()=>sending===null?`<button class="btn" data-do="sendlist">Send this list</button>`:`<div class="thx" style="margin:10px 0"><b>Send this list</b><textarea class="f" id="send-t" aria-label="Shopping list to send">${esc(sending)}</textarea>
+  <div class="ticks"><a class="btn" id="send-w" target="_blank" rel="noopener" href="${esc(waLink(sending))}">WhatsApp</a><a class="btn" id="send-s" href="${esc(smsLink(sending))}">Text message</a><a class="btn" id="send-m" href="${esc(mailLink(sending))}">Email</a><button class="btn" data-do="sendcopy">Copy</button>${navigator.share?'<button class="btn" data-do="sendmore">More…</button>':''}</div>
+  <p class="sub" style="margin:0">Ticked items are left out. You choose who it goes to. It’s a copy, so later changes won’t show on theirs.</p><button class="lt" data-do="sendshut">Close</button></div>`;
 function foodTop(k){const R=dayRow(),d=thisDay(),i=R.indexOf(R.find(x=>x.id===d.id)),old=!days().length&&days(String(Y-1)).length;
   return`<div class="sheet days"><div class="dayline"><div class="chips slide" id="rels" role="group" aria-label="Day">${R.map(x=>`<button data-day="${x.id}" aria-pressed="${x.id===d.id}">${esc(x.name)}</button>`).join('')}<button data-do="newday" aria-expanded="${newd}">+ Add a day</button></div>${d.p?`<button class="lt" data-do="editday" aria-expanded="${editd}">${editd?'Done':'Edit day'}</button>`:''}</div>
   ${newd?`${adder(yr('dinner')+'.days','Name the day, like Boxing Day','name')}${old?`<button class="lt" data-do="olddays">Use last year’s days and menus</button>`:''}`:''}
@@ -410,13 +419,13 @@ main.addEventListener('focusout',()=>{late=true;later()});
 function find(){let n=0;for(const r of main.querySelectorAll('[data-find]')){const ok=q.toLowerCase().split(/\s+/).every(w=>r.dataset.find.includes(w));r.hidden=!ok;n+=ok}if($('none'))$('none').hidden=!q||n>0}
 let undo,tt;function toast(t,fn){undo=fn;$('toast').hidden=false;$('toast').firstElementChild.textContent=t;$('undo').hidden=!fn;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
 $('undo').onclick=()=>{undo?.();$('toast').hidden=true;draw(true)};
-function route(e){const v=e.state?.v||'home';if(v!==view){view=v;open=shown=pick='';thx=null;draw(true);scrollTo(0,0)}}
+function route(e){const v=e.state?.v||'home';if(v!==view){view=v;open=shown=pick='';thx=sending=null;draw(true);scrollTo(0,0)}}
 addEventListener('popstate',route);
-function go(v){$('toast').hidden=true;if(v===view){scrollTo(0,0);return}view=v;open=shown=pick='';thx=null;draw(true);scrollTo(0,0);history.pushState({v},'')}
+function go(v){$('toast').hidden=true;if(v===view){scrollTo(0,0);return}view=v;open=shown=pick='';thx=sending=null;draw(true);scrollTo(0,0);history.pushState({v},'')}
 
-main.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value.trim();find();return}if(t.id==='thx-t'){thx.text=t.value;$('thx-w').href=waLink(t.value);$('thx-s').href=smsLink(t.value);return}
+main.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value.trim();find();return}if(t.id==='send-t'){sending=t.value;$('send-w').href=waLink(sending);$('send-s').href=smsLink(sending);$('send-m').href=mailLink(sending);return}if(t.id==='thx-t'){thx.text=t.value;$('thx-w').href=waLink(t.value);$('thx-s').href=smsLink(t.value);return}
   if(t.dataset.p&&t.type!=='checkbox'){put(t.dataset.p,t.value);const m=/^gifts\.items\.([^.]+)\./.exec(t.dataset.p),s=m&&$('sum-'+m[1]);if(s)s.textContent=giftLine({p:'gifts.items.'+m[1]})}});
-main.addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.files[0];t.value='';f?.text().then(x=>{store.load(x);draw(true);toast('Backup loaded')}).catch(()=>toast('That isn’t a planner backup file'));return}if(t.id==='lab-type'){lab.type=t.value;t.blur();draw(true);return}if(t.id==='lab-start'){lab.start=+t.value;t.blur();draw(true);return}if(t.id==='year'){thx=null;Y=t.value;open='';t.blur();draw(true);return}
+main.addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.files[0];t.value='';f?.text().then(x=>{store.load(x);draw(true);toast('Backup loaded')}).catch(()=>toast('That isn’t a planner backup file'));return}if(t.id==='lab-type'){lab.type=t.value;t.blur();draw(true);return}if(t.id==='lab-start'){lab.start=+t.value;t.blur();draw(true);return}if(t.id==='year'){thx=sending=null;Y=t.value;open='';t.blur();draw(true);return}
   if(t.type==='checkbox'&&t.dataset.p){const p=t.dataset.p,v=t.checked;put(p,v,1);
     if(view==='cards'&&filter.cards==='send'&&v&&p.endsWith('.sent'))toast('Marked '+get(p.split('.').slice(0,3).join('.')).name+' as sent',()=>put(p,false,1));
     if(view==='gifts'&&filter.gifts!=='all'&&v)toast('Ticked off',()=>put(p,false,1));
@@ -433,14 +442,18 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.matches('[data-paste]')){const ok=store.open($('j-link').value);toast(ok?'Opening your lists…':'That doesn’t look like the private link');if(!ok)return;document.activeElement.blur();draw(true);return}
   const i=f.querySelector('input'),v=i.value.trim();if(!v){i.focus();return}
   const p=f.dataset.add,id=uid();const more={};f.querySelectorAll('[data-f]').forEach(x=>{if(x.type==='checkbox'){if(x.checked)more[x.dataset.f]=true;x.checked=false;return}if(x!==i&&x.value.trim())more[x.dataset.f]=x.value.trim();x.value=''});put(p+'.'+id,{n:Date.now(),[f.dataset.key]:v,...more},1);i.value='';
-  if(p.endsWith('.days')){if(/christmas eve/i.test(v))put(p+'.'+id+'.n',-1,1);day=id;newd=editd=false;document.activeElement.blur();draw(true);reveal();return}if(p==='cards.groups'){grp=pick=id;newg=false;q='';document.activeElement.blur();draw(true);scrollTo(0,0);return}if(p==='cards.items'){if(get('cards.groups.'+grp))put(p+'.'+id+'.gs.'+grp,true,1);filter.cards='all';q='';open=id}if(p==='stockings.items')filter.stockings='all';if(p==='received.items')filter.received='all';if(p==='gifts.items'){filter.gifts=rel='all';open=id}if(p==='received.items')open=id;
+  if(p.endsWith('.days')){if(/christmas eve/i.test(v))put(p+'.'+id+'.n',-1,1);day=id;sending=null;newd=editd=false;document.activeElement.blur();draw(true);reveal();return}if(p==='cards.groups'){grp=pick=id;newg=false;q='';document.activeElement.blur();draw(true);scrollTo(0,0);return}if(p==='cards.items'){if(get('cards.groups.'+grp))put(p+'.'+id+'.gs.'+grp,true,1);filter.cards='all';q='';open=id}if(p==='stockings.items')filter.stockings='all';if(p==='received.items')filter.received='all';if(p==='gifts.items'){filter.gifts=rel='all';open=id}if(p==='received.items')open=id;
   const k=i.id;draw(true);$(k)?.focus()});
 const thanked=()=>{const p=thx.p,was=!!get(p+'.thanks');put(p+'.thanks',true,1);thx=null;setTimeout(()=>{draw(true);toast('Marked as thanked',was?null:()=>put(p+'.thanks',false,1))},400)};
 document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){thanked();return}const b=e.target.closest('button');if(!b){const l=e.target.closest('.line');if(l&&!e.target.closest('label,input')){const f=l.querySelector('.f');f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}const d=b.dataset;
   if(d.go){if(d.go==='shopping'&&b.closest('.jobs'))allDays=true;go(d.go)}
-  else if(d.all!==undefined){allDays=!!d.all;draw(true)}
+  else if(d.all!==undefined){allDays=!!d.all;sending=null;draw(true)}
   else if(d.do==='reload')location.reload();
   else if(d.open){const at=b.getBoundingClientRect().top;open=open===d.open?'':d.open;shown='';thx=null;draw(true);const n=main.querySelector(`[data-open="${d.open}"]`);if(n){scrollBy(0,n.getBoundingClientRect().top-at);n.focus({preventScroll:true})}}
+  else if(d.do==='sendlist'){const t=listText();if(!t)toast('Nothing left to buy on this list');else{sending=t;draw(true)}}
+  else if(d.do==='sendshut'){sending=null;draw(true)}
+  else if(d.do==='sendcopy')navigator.clipboard.writeText(sending).then(()=>toast('List copied. Paste it anywhere'),()=>toast('Couldn’t copy. Select the list and copy it'));
+  else if(d.do==='sendmore')navigator.share({text:sending}).catch(e=>{if(e?.name!=='AbortError')toast('Couldn’t open sharing. Try Copy instead')});
   else if(d.thx){thx={p:d.thx,who:d.who,text:thankText(get(d.thx),d.who)};draw(true);$('thx-t').scrollIntoView({block:'center'})}
   else if(d.tone!==undefined){thx.text=thankText(get(thx.p),thx.who,d.tone);draw(true)}
   else if(d.do==='thxshut'){thx=null;draw(true)}
@@ -460,7 +473,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){than
   else if(d.do==='picked'){pick=q='';filter.cards='all';draw(true);scrollTo(0,0)}
   else if(d.for){qfor=d.for;draw(true);$(qfor==='new'?'qk-name':'qk-from')?.focus()}
   else if(d.full){filter.received='all';go('received');open=d.full;draw(true);main.querySelector(`[data-open="${d.full}"]`)?.scrollIntoView({block:'center'})}
-  else if(d.day){day=d.day;newd=editd=false;draw(true);reveal()}
+  else if(d.day){day=d.day;sending=null;newd=editd=false;draw(true);reveal()}
   else if(d.do==='newday'){newd=!newd;draw(true);if(newd)main.querySelector('[data-add$=".days"] input')?.focus()}
   else if(d.do==='editday'){editd=!editd;draw(true)}
   else if(d.do==='olddays'){for(const o of days(String(Y-1))){const m={};for(const[k,a]of[['dinner','main'],['dinner','dessert'],['tea','buffet']])for(const x of list(`${o.p}.${k}.${a}`))((m[k]??={})[a]??={})[uid()]=dish(x);for(const k of['dinner','tea']){for(const x of list(`${o.p}.${k}.steps`))((m[k]??={}).steps??={})[uid()]=dish(x);for(const e of['eat','eat2'])if(o[k]?.[e])(m[k]??={})[e]=o[k][e]}put(yr('dinner')+'.days.'+uid(),{name:o.name,n:o.n,...m},1)}newd=false;draw(true)}
