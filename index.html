@@ -12,9 +12,14 @@
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Grandstander:wght@700;800&display=swap">
+<script>try{document.documentElement.dataset.look=localStorage.getItem('christmas-planner-look')||''}catch{}</script>
 <style>
 :root{color-scheme:light dark;--night:light-dark(#333537,#17181a);--flake:light-dark(#fff,#8b9094);--sheet:light-dark(#fff,#232527);--ink:light-dark(#111,#f1f1ec);--soft:light-dark(#55585a,#b4b8b6);--line:light-dark(#111,#5d625f);--thin:light-dark(#c9cec5,#43484a);--green:light-dark(#c5e0b3,#3d5b2f);--pale:light-dark(#e6f1de,#2c3a27);--red:light-dark(#b3202e,#ff8d8d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-look=berry]{--night:light-dark(#5b1220,#220a0f);--flake:light-dark(#fff,#a9848b);--green:light-dark(#f3c6c6,#6a2531);--pale:light-dark(#fbe9e8,#371a1f);--red:light-dark(#a3152b,#ff9b9b)}
+:root[data-look=forest]{--night:light-dark(#1f3d2e,#0e1a14);--flake:light-dark(#fff,#86a092);--green:light-dark(#f1dd9b,#5c4c17);--pale:light-dark(#faf3da,#332c14);--red:light-dark(#a32222,#ff9a8a)}
+:root[data-look=midnight]{--night:light-dark(#16254a,#0b1226);--flake:light-dark(#fff,#8295bd);--green:light-dark(#bcd7f2,#24477a);--pale:light-dark(#e6f0fb,#192b48);--red:light-dark(#b3202e,#ff9aa5)}
+:root[data-look=candy]{--night:light-dark(#93365f,#331122);--flake:light-dark(#fff,#c08aa5);--green:light-dark(#ffc9de,#7a2a52);--pale:light-dark(#ffeaf3,#3c1b2c);--red:light-dark(#b0124f,#ff9cc4)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--night);color:var(--ink);font:17px/1.4 "Comic Neue","Comic Sans MS",cursive,sans-serif;overflow-x:clip}
@@ -91,6 +96,21 @@ details a{color:var(--red)}.nudge{background:var(--pale);border:1.5px solid var(
 .quick svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 form.newgift.form{border:1.5px solid var(--line);padding:12px}.so{font-size:20px;margin:20px 0 6px}.got{margin:0;padding:8px 0;border-bottom:1.5px solid var(--thin)}
 .copy{text-align:center;color:#fff;font-size:15px;margin:20px 0 0}
+.looks{display:flex;flex-wrap:wrap;gap:8px}.looks button{border:1.5px solid var(--line);display:flex;align-items:center;gap:8px}.looks [aria-pressed=true]{outline:3px solid var(--line);font-weight:700}.looks i{width:22px;height:22px;border:1.5px solid var(--line)}
+.todo{display:grid;grid-template-columns:40px minmax(0,1fr) 44px;align-items:center;border-bottom:1.5px solid var(--thin);padding:4px 0}.todo>label{display:grid;place-items:center;height:44px}
+.todo .f{border:0;background:none;padding:8px 2px}.todo .when{grid-column:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.todo .when .f{width:auto;border:1.5px solid var(--thin);padding:4px 8px;font-size:16px}.todo.done [data-t]{text-decoration:line-through;color:var(--soft)}.late{color:var(--red);font-weight:700}
+.newgift.job{grid-template-columns:minmax(0,1fr) auto}.newgift.job button{grid-column:auto;align-self:end}.newgift.job label{font-weight:700;font-size:15px}
+.cook{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px;gap:6px 8px;align-items:center;margin:10px 0}.cook b{font-size:15px;line-height:1.15}.cook .f{text-align:center;padding:9px 4px}.cook .nm{display:flex;align-items:center;overflow-wrap:anywhere}
+.plan{list-style:none;margin:12px 0;padding:0;border:1.5px solid var(--line)}.plan li{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:10px;border-bottom:1.5px solid var(--thin)}.plan li:last-child{border:0;background:var(--green);font-weight:700}.plan time{font-weight:700;font-size:19px}
+.thx{grid-column:1/-1;display:grid;gap:8px;background:var(--pale);border:1.5px solid var(--line);padding:10px}.thx textarea{min-height:190px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--sheet)}
+.a4{width:210mm;height:296.5mm;position:relative;overflow:hidden;background:#fff;color:#111}.lab{position:absolute;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:2mm 5mm;font:11pt/1.25 Arial,Helvetica,sans-serif}.lab.sm{font-size:9pt}
+.frame{border:1.5px solid var(--line);margin:12px 0;overflow:hidden}.frame .lab{outline:.3mm dashed #bbb}.frame .lab.off{background:#eee}
+#print{display:none}
+@media print{@page{size:A4;margin:0}html,body{height:auto;background:#fff!important}body>*{display:none!important}body>#print{display:block!important}.a4{break-after:page}.a4:last-child{break-after:auto}}
+@media(min-width:900px){main{max-width:1240px}main:not(.cols) .cover{max-width:430px}main.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.cols .cover{max-width:none;margin:0 0 24px}.cols .pane>.sheet{margin-top:0!important;margin-bottom:24px}.cols .quick{margin-bottom:24px}
+#side{position:sticky;top:20px;max-height:calc(100vh - 110px);overflow:auto}.split [data-item]:has([aria-expanded=true]){background:var(--pale)}.split .row{padding-inline:8px}
+.narrow{max-width:760px;margin-inline:auto}}
 .lt{background:none;border:0;text-decoration:underline;color:var(--red);font-weight:700;padding:0 4px;justify-self:start}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 22px}
 .empty{color:var(--soft);margin:12px 0}
@@ -100,6 +120,7 @@ form.newgift.form{border:1.5px solid var(--line);padding:12px}.so{font-size:20px
 <div id="msg" role="status" hidden></div>
 <main id="main"><div class="sheet cover"><h1>Christmas Planner</h1><p>Opening your lists…</p></div></main>
 <div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+<div id="print"></div>
 <nav aria-label="Sections"><div id="nav"></div></nav>
 <script src="store.js"></script>
 <script>
@@ -171,9 +192,9 @@ const hint='<p class="sub">Press and hold an item, then drag it. You can drop it
 const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-go="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
 const chips=(cur,o)=>`<div class="chips slide" id="fl" role="group" aria-label="Show">${o.map(([v,t])=>`<button data-filter="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
 
-let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,qfor='',day='xmas',newd=false,editd=false,q='',firstCopy;
-const TABS=[['home','Home','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'],['cards','Cards','<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'],['gifts','Gifts','<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4s4-2 5 3c1-5 5-5 5-3s-2 3-5 3"/>'],['dinner','Food','<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>'],['notes','Notes','<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>']];
-const GROUP={present:'home',stockings:'gifts',received:'gifts',tea:'dinner',shopping:'dinner'};
+let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,thx=null,lab={who:'all',type:'L7160',start:1},cooking=false,qfor='',day='xmas',newd=false,editd=false,q='',firstCopy;
+const TABS=[['home','Home','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'],['cards','Cards','<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'],['gifts','Gifts','<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4s4-2 5 3c1-5 5-5 5-3s-2 3-5 3"/>'],['dinner','Food','<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>'],['todo','To do','<path d="M4 5l2 2 3-4M4 12l2 2 3-4M4 19l2 2 3-4M12 6h8M12 13h8M12 20h8"/>']];
+const GROUP={present:'home',labels:'cards',notes:'todo',stockings:'gifts',received:'gifts',tea:'dinner',shopping:'dinner'};
 const AISLES=[['butchers','Butchers'],['fresh','Fresh food'],['bakery','Bakery'],['frozen','Frozen food'],['cupboard','Food cupboard'],['drinks','Drinks'],['household','Household'],['other','Other']];
 
 try{sort=JSON.parse(localStorage.getItem('christmas-planner-sort'))||{}}catch{}
@@ -190,7 +211,62 @@ function giftLine(p){const g=gifts(p.p),b=num(get(yr(p.p)+'.budget')),s=g.reduce
   const parts=[g.length?`${g.filter(x=>x.bought).length} of ${g.length} bought, ${g.filter(x=>x.wrapped).length} wrapped`:'No gifts yet'];
   if(b)parts.push(s>b?`${money(s)} of ${money(b)}, over by ${money(s-b)}`:`${money(s)} of ${money(b)}`);else if(s)parts.push(money(s));return parts.join(' · ')}
 
+/* ---------- to-do dates ---------- */
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dated=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m&&+m[1]>1999?new Date(+m[1],m[2]-1,+m[3]):null};
+const nice=s=>dated(s)?.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})||'';
+const todos=(y=Y)=>list('notes.y.'+y+'.todo').sort((a,b)=>!!a.done-!!b.done||(dated(a.due)?a.due:'9').localeCompare(dated(b.due)?b.due:'9'));
+const starters=()=>[['11-20','Agree who is having who for Christmas Day'],['12-01','Check Royal Mail’s last posting dates'],['12-01','Write the Christmas cards'],['12-01','Order the turkey or main course'],['12-01','Book a food delivery slot'],['12-05','Check school and nursery Christmas dates'],['12-10','Post the cards'],['12-15','Finish buying presents'],['12-20','Wrap the presents'],['12-20','Check how long the turkey needs to defrost'],['12-23','Buy batteries, bin bags and foil'],['12-28','Buy cards and wrapping paper in the sales'],['12-31','Send thank-you messages']].map(([d,t])=>({due:Y+'-'+d,t})).filter(x=>x.due>=iso(now()));
+
+/* ---------- cooking times ---------- */
+const mins=v=>Math.max(0,Math.round(num(v))),span=m=>[m>=60?Math.floor(m/60)+' hr':'',m%60?m%60+' min':''].filter(Boolean).join(' ');
+const clock=m=>{const d=((m%1440)+1440)%1440;return String(Math.floor(d/60)).padStart(2,'0')+':'+String(d%60).padStart(2,'0')};
+const toMin=t=>{const m=/^(\d\d):(\d\d)/.exec(t||'');return m?m[1]*60+ +m[2]:null};
+const dish=x=>({n:x.n,t:x.t,...(x.mins?{mins:x.mins}:{}),...(x.rest?{rest:x.rest}:{})});
+function cook(y,k,t,parts){
+  const E=y+'.eat',E2=y+'.eat2',des=parts.some(([a])=>a==='dessert'),base=toMin(get(E))??(k==='tea'?1080:840),sweet=toMin(get(E2))??base+45;
+  const D=[...parts.flatMap(([a])=>list(y+'.'+a).map(x=>({...x,at:a==='dessert'?sweet:base}))),...list(y+'.steps').map(x=>({...x,at:base,own:1}))];
+  const P=D.filter(x=>mins(x.mins)).flatMap(x=>{const m=mins(x.mins),w=mins(x.rest),s=x.at-w-m;return[{at:s,h:x.own?`<b>${esc(x.t)}</b> (allow ${span(m)})`:`Start <b>${esc(x.t)}</b> (${span(m)})`},...(w?[{at:x.at-w,h:`<b>${esc(x.t)}</b> done. Leave for ${span(w)}`}]:[])]}).sort((a,b)=>a.at-b.at);
+  const time=(p,v,l)=>`<label><b>${l}</b><input class="f" type="time" id="${fid(p)}" data-p="${p}" value="${clock(v)}"></label>`,n=(x,f,l)=>`<input class="f" id="${fid(x.p)}-${f}" data-p="${x.p}.${f}" value="${esc(x[f])}" inputmode="numeric" placeholder="0" aria-label="${esc(x.t)}: ${l}">`;
+  const end=[{at:base,h:'Eat!'},...(des&&D.some(x=>x.at===sweet&&mins(x.mins))?[{at:sweet,h:'Dessert!'}]:[])];
+  const all=[...P,...end].sort((a,b)=>a.at-b.at);
+  return`<section><div class="band">Cooking times</div>${!cooking?`<p class="sub" style="margin:10px 0">Say when you want to eat, and see when to start each dish.</p><button class="btn" data-do="cook">Work out cooking times</button>`:`<div class="form">${time(E,base,'Eat at')}${des?time(E2,sweet,'Dessert at'):''}</div>
+  <div class="cook"><b>Dish</b><b>Cooking minutes</b><b>Resting minutes</b>${D.map(x=>`<span class="nm">${esc(x.t)}${x.own?del(x.p,x.t):''}</span>${n(x,'mins','cooking minutes')}${n(x,'rest','resting minutes')}`).join('')}</div>
+  ${adder(y+'.steps','Add a job, like heating the oven')}
+  ${P.length?`<ol class="plan">${all.map(x=>`<li><time>${clock(x.at)}</time><span>${x.h}${x.at<0?' <span class="late">the day before</span>':''}</span></li>`).join('')}</ol>`:'<p class="empty">Add some cooking minutes and your timetable appears here.</p>'}
+  <p class="sub">Use the times on the packet or in your recipe, and check meat is cooked right through before serving.</p><button class="lt" data-do="cook">Hide cooking times</button>`}</section>`}
+
+/* ---------- thank-you messages ---------- */
+function thankText(i,who,all){
+  const g=String(i.gift||'').trim().replace(/^(a|an|the|some)\s+/i,''),a=g?(all?who+'’s ':'the ')+g:all?who+'’s present':'my present';
+  return`Hi ${String(i.from||'').trim()||'there'},\n\nThank you so much for ${a}. It was really kind of you${all?'':' to think of me'}.\n\nHope you had a lovely Christmas!\n\n${all?'Love from all of us x':'Love, '+who+' x'}`}
+const waLink=t=>'https://wa.me/?text='+encodeURIComponent(t),smsLink=t=>(/iPhone|iPad|iPod|Mac/.test(navigator.userAgent)?'sms:&body=':'sms:?body=')+encodeURIComponent(t);
+const thankBox=(i,who)=>thx?.p!==i.p?`<button class="btn" data-thx="${i.p}" data-who="${esc(who)}">${i.thanks?'Send another thank you':'Write thank you'}</button>`
+  :`<div class="thx"><div class="ticks"><button class="btn" data-tone="">From ${esc(who)}</button><button class="btn" data-tone="all">From all of us</button></div><textarea class="f" id="thx-t" aria-label="Thank you message">${esc(thx.text)}</textarea>
+  <div class="ticks"><a class="btn" id="thx-w" target="_blank" rel="noopener" href="${esc(waLink(thx.text))}">WhatsApp</a><a class="btn" id="thx-s" href="${esc(smsLink(thx.text))}">Text message</a><button class="btn" data-do="thxcopy">Copy</button></div>
+  <p class="sub" style="margin:0">You choose who it goes to, and press send yourself.</p><button class="lt" data-do="thxshut">Close</button></div>`;
+
+/* ---------- address labels: measurements in mm for A4 sheets ---------- */
+const SHEETS={L7160:{n:'21 per sheet, 63.5 × 38.1 mm (L7160)',c:3,r:7,w:63.5,h:38.1,x:7.2,y:15.15,px:66.04},L7159:{n:'24 per sheet, 64 × 33.9 mm (L7159)',c:3,r:8,w:64,h:33.86,x:6.46,y:13.06,px:66.54},L7161:{n:'18 per sheet, 63.5 × 46.6 mm (L7161)',c:3,r:6,w:63.5,h:46.56,x:7.21,y:8.82,px:66.04},L7163:{n:'14 per sheet, 99.1 × 38.1 mm (L7163)',c:2,r:7,w:99.06,h:38.1,x:4.67,y:15.15,px:101.6}};
+function labelSheets(P,show){const S=SHEETS[lab.type],per=S.c*S.r,skip=Math.min(per,Math.max(1,lab.start))-1,out=[];
+  const cells=[...Array(skip).fill(null),...P];
+  for(let i=0;i<cells.length;i+=per)out.push(`<div class="a4">${cells.slice(i,i+per).map((x,k)=>{const L=x?[x.env||x.name,...String(x.address).split(/[,\n]+/)].map(t=>String(t).trim()).filter(Boolean):[];
+    return x||show?`<div class="lab ${x?'':'off'} ${L.reduce((a,t)=>a+Math.ceil(t.length/(S.c===2?44:27)),0)>6?'sm':''}" style="left:${(S.x+k%S.c*S.px).toFixed(2)}mm;top:${(S.y+Math.floor(k/S.c)*S.h).toFixed(2)}mm;width:${S.w}mm;height:${S.h}mm">${L.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`:''}).join('')}</div>`);
+  return out}
+const labelPeople=()=>cards().filter(x=>lab.who==='all'||(lab.who==='send'?!x.y?.[Y]?.sent:x.gs?.[lab.who]));
+
 const V={
+labels(){const G=list('cards.groups');if(!['all','send'].includes(lab.who)&&!G.some(g=>g.id===lab.who))lab.who='all';
+  const W=labelPeople(),P=W.filter(x=>String(x.address||'').trim()),S=SHEETS[lab.type],per=S.c*S.r;lab.start=Math.min(per,Math.max(1,lab.start|0));const out=labelSheets(P,1),no=W.length-P.length;
+  return`<div class="sheet narrow"><button class="lt" data-go="cards">Back to cards</button><h2 style="margin-top:8px">Address Labels</h2><b>Who for?</b><div class="chips">${[['all','Everyone'],['send','Not sent yet'],...G.map(g=>[g.id,g.name])].map(([v,t])=>`<button data-lab="${v}" aria-pressed="${lab.who===v}">${esc(t)}</button>`).join('')}</div>
+  <div class="form"><label class="wide">Label sheet<select class="f" id="lab-type">${Object.entries(SHEETS).map(([k,v])=>`<option value="${k}" ${k===lab.type?'selected':''}>${v.n}</option>`).join('')}</select></label><label class="wide">Start at label number<select class="f" id="lab-start">${Array.from({length:per},(_,i)=>`<option ${i+1===lab.start?'selected':''}>${i+1}</option>`).join('')}</select></label></div>
+  <p>${P.length?`<b>${P.length} label${P.length===1?'':'s'} on ${out.length} sheet${out.length===1?'':'s'}.</b>`:'<b>Nobody here has an address yet.</b>'}${no?` ${no} left out because ${no===1?'there is':'they have'} no address.`:''}</p>
+  ${P.length?`<button class="btn full" data-do="print">Print labels</button><p class="sub">Choose A4 paper, no margins, and 100% or “actual size”. Try one on plain paper first and hold it against your label sheet.</p><div class="frame"><div class="prev">${out[0]}</div></div>`:''}
+  <p class="sub">To change how a name is written, open that person in Cards and fill in “Name on envelope”.</p></div>`},
+todo(){const T=todos(),td=iso(now()),old=todos(String(Y-1)),sg=starters();
+  return seg('todo',ST)+`<div class="sheet narrow"><h2>To Do</h2>${T.map(i=>{const late=!i.done&&dated(i.due)&&i.due<td;return`<div class="todo ${i.done?'done':''}"><label><input type="checkbox" id="${fid(i.p)}-d" data-p="${i.p}.done" aria-label="Done: ${esc(i.t)}" ${i.done?'checked':''}></label><input class="f" data-t id="${fid(i.p)}" data-p="${i.p}.t" value="${esc(i.t)}" aria-label="Job">${del(i.p,i.t)}<div class="when"><input class="f" type="date" id="${fid(i.p)}-w" data-p="${i.p}.due" value="${esc(i.due)}" aria-label="Date for ${esc(i.t)}">${late?'<span class="late">Overdue</span>':!i.done&&i.due===td?'<span class="late">Today</span>':''}</div></div>`}).join('')||'<p class="empty">Nothing to do yet. Add a job below.</p>'}
+  <form class="add newgift job" data-add="${yr('notes')}.todo" data-key="t"><input class="f" id="a-todo-t" data-f="t" placeholder="Add a job" aria-label="Add a job" autocomplete="off"><label>By when? <input class="f" type="date" id="a-todo-due" data-f="due" aria-label="By when"></label><button>Add</button></form>
+  ${T.length?'':`<div class="ticks" style="margin-top:12px">${old.length?'<button class="lt" data-do="oldtodo">Use last year’s jobs</button>':''}${sg.length?`<button class="lt" data-do="starttodo">Add ${sg.length} suggested jobs</button>`:''}</div>`}</div>`},
 home(){
   if(store.empty)return welcome();
   const c=cards(),g=people().flatMap(p=>gifts(p.p)),noG=people().filter(p=>!gifts(p.p).length).length,s=shopAll(),t=thanks(),n=daysTo();
@@ -204,6 +280,7 @@ home(){
   ${job('gifts','Gifts bought',g.filter(x=>x.bought).length,g.length,noG?`${noG} ${noG===1?'person has':'people have'} no gift written down yet`:'')}
   ${job('gifts','Gifts wrapped',g.filter(x=>x.wrapped).length,g.length,spent||bud?`${money(spent)} spent or planned${bud?` of a ${money(bud)} budget`:''}`:'')}
   ${job('shopping','Shopping done',s.filter(x=>x.done).length,s.length,s.length?'':'Nothing on the list yet')}
+  ${(()=>{const T=todos(),u=T.filter(x=>!x.done),l=u.filter(x=>dated(x.due)&&x.due<iso(now())).length,nx=u.find(x=>dated(x.due));return job('todo','Jobs done',T.length-u.length,T.length,l?`${l} overdue`:nx?`Next: ${esc(nx.t)}, ${nice(nx.due)}`:T.length?'':'Add dates and jobs to remember')})()}
   ${job('received','Thank-yous sent',t.filter(x=>x.thanks).length,t.length,t.length?'':'Write presents down as they’re opened')}
   </div></div>${backup()}`},
 present(){
@@ -221,16 +298,19 @@ cards(){
     <button class="btn full" data-do="picked">Done</button><input class="f" type="search" id="q" value="${esc(q)}" placeholder="Search names or places" aria-label="Search names">
     <div class="pick">${all.map(x=>`<label class="tick" data-find="${esc((x.name+' '+(x.address||'')+' '+(x.note||'')).toLowerCase())}"><input type="checkbox" id="${fid(x.p)}-g" data-p="${x.p}.gs.${pick}" ${inG(x,pick)?'checked':''}><span>${esc(x.name)}</span></label>`).join('')}</div>
     <p class="empty" id="none" hidden>No names match that search.</p><button class="btn full" data-do="picked">Done</button></div>`}
-  const c=all.filter(x=>grp==='all'||(grp==='none'?!mine(x).length:inG(x,grp))),cur=G.find(g=>g.id===grp),f=filter.cards,ys=x=>x.y?.[Y]||{},cf={all:()=>true,send:x=>!ys(x).sent,sent:x=>ys(x).sent,got:x=>ys(x).received,nogot:x=>!ys(x).received,addr:x=>!x.address,note:x=>x.note},cn=k=>c.filter(cf[k]).length;
-  const L=c.filter(x=>x.id===open||cf[f](x));
+  const c=all.filter(x=>grp==='all'||(grp==='none'?!mine(x).length:inG(x,grp))),cur=G.find(g=>g.id===grp),f=filter.cards,ys=x=>x.y?.[Y]||{},cf={all:()=>true,send:x=>!ys(x).sent,sent:x=>ys(x).sent,got:x=>ys(x).received,nogot:x=>!ys(x).received,addr:x=>!x.address,note:x=>x.note},cn=k=>c.filter(cf[k]).length,ly=x=>x.y?.[Y-1]||{},hist=all.some(x=>ly(x).sent||ly(x).received);
+  cf.last=x=>ly(x).received;cf.nolast=x=>!ly(x).received;if(!hist&&/last/.test(f))filter.cards='all';
+  const L=c.filter(x=>x.id===open||cf[filter.cards](x));
   return`<div class="sheet"><h2>Christmas Card List</h2><input class="f" type="search" id="q" value="${esc(q)}" placeholder="Search names or places" aria-label="Search cards">
   <div class="chips slide" id="rels" role="group" aria-label="Groups">${[{id:'all',name:'Everyone'},...G,...(G.length?[{id:'none',name:'No group'}]:[])].map(g=>`<button data-grp="${g.id}" aria-pressed="${grp===g.id}">${esc(g.name)}</button>`).join('')}<button data-do="newgroup" aria-expanded="${newg}">+ New group</button></div>
   ${newg?adder('cards.groups','Name the new group','name'):''}${cur?`<div class="ticks"><button class="btn" data-do="pick">Edit group</button><button class="lt" data-del="${cur.p}" data-what="${esc(cur.name)} group">Delete group</button></div>`:''}
-  ${chips(f,[['all',`All ${c.length}`],['send',`To send ${cn('send')}`],['sent',`Sent ${cn('sent')}`],['got',`Received ${cn('got')}`],['nogot',`Not received ${cn('nogot')}`],['addr',`No address ${cn('addr')}`],['note',`Has a note ${cn('note')}`]])}${sorter()}
+  <div class="ticks"><button class="lt" data-do="labels">Print address labels</button></div>
+  ${chips(filter.cards,[['all',`All ${c.length}`],...(hist?[['last',`Sent us one last year ${cn('last')}`],['nolast',`Didn’t last year ${cn('nolast')}`]]:[]),['send',`To send ${cn('send')}`],['sent',`Sent ${cn('sent')}`],['got',`Received ${cn('got')}`],['nogot',`Not received ${cn('nogot')}`],['addr',`No address ${cn('addr')}`],['note',`Has a note ${cn('note')}`]])}${sorter()}
   ${order(L).map(x=>`<div class="row" data-item="${x.p}" data-find="${esc((x.name+' '+(x.address||'')+' '+(x.note||'')+' '+mine(x).join(' ')).toLowerCase())}">
     <button class="top" data-open="${x.id}" aria-expanded="${open===x.id}"><span>${esc(x.name||'New name')}</span>${open===x.id?I.up:I.down}</button>
-    ${open===x.id?`<div class="form">${field(x.p+'.name','Name',{wide:1})}${field(x.p+'.address','Address',{wide:1,area:1})}${field(x.p+'.note','Note',{wide:1})}${G.length?`<div class="wide"><b>Groups</b><div class="ticks">${G.map(g=>tick(x.p+'.gs.'+g.id,esc(g.name))).join('')}</div></div>`:''}<button class="lt" data-del="${x.p}" data-what="${esc(x.name)}">Remove from list</button></div>`
+    ${open===x.id?`<div class="form">${field(x.p+'.name','Name',{wide:1})}${field(x.p+'.env','Name on envelope',{wide:1,ph:'Same as above'})}${field(x.p+'.address','Address',{wide:1,area:1})}${field(x.p+'.note','Note',{wide:1})}${G.length?`<div class="wide"><b>Groups</b><div class="ticks">${G.map(g=>tick(x.p+'.gs.'+g.id,esc(g.name))).join('')}</div></div>`:''}<button class="lt" data-del="${x.p}" data-what="${esc(x.name)}">Remove from list</button></div>`
     :`<p class="sub">${x.note?`<i>${esc(x.note)}</i>${x.address?'<br>':''}`:''}${esc(x.address)}${mine(x).length?`${x.address||x.note?'<br>':''}<b>${esc(mine(x).join(', '))}</b>`:''}</p>`}
+    ${hist?`<p class="sub">Last year: ${ly(x).received?ly(x).sent?'you both sent one':'they sent one, you didn’t':ly(x).sent?'you sent one, they didn’t':'no cards either way'}</p>`:''}
     <div class="ticks">${tick(yr(x.p)+'.sent','Sent')}${tick(yr(x.p)+'.received','Received')}</div></div>`).join('')||'<p class="empty">Nobody here.</p>'}
   <p class="empty" id="none" hidden>No cards match that search.</p>${adder('cards.items','Add a name','name')}</div>`},
 gifts(){
@@ -257,19 +337,21 @@ stockings(){const A=list('stockings.items'),it=s=>list(yr(s.p)+'.items'),sf={all
 received(){const A=list('received.items'),it=r=>list(yr(r.p)+'.items'),rf={all:()=>true,todo:r=>it(r).some(i=>!i.thanks),done:r=>it(r).length&&it(r).every(i=>i.thanks),none:r=>!it(r).length},f=filter.received;
   return seg('received',SG)+`<div class="sheet"><h2>Gifts Received</h2>${chips(f,[['all',`All ${A.length}`],['todo',`Thank-yous to send ${A.filter(rf.todo).length}`],['done',`All thanked ${A.filter(rf.done).length}`],['none',`Nothing yet ${A.filter(rf.none).length}`]])}${sorter()}${order(A.filter(r=>r.id===open||rf[f](r))).map(r=>{const L=list(yr(r.p)+'.items'),on=open===r.id;
   return`<div data-item="${r.p}"><button class="band top" style="padding:7px 10px" data-open="${r.id}" aria-expanded="${on}"><span>${esc(r.name)}</span>${L.length?`${L.filter(x=>x.thanks).length} of ${L.length} thanked`:''}${on?I.up:I.down}</button>
-  ${on?`<div class="form">${L.map(i=>`<div class="gift"><input class="f" id="${fid(i.p)}-f" data-p="${i.p}.from" value="${esc(i.from)}" aria-label="From" placeholder="From" style="font-weight:700">${del(i.p,'gift from '+(i.from||''))}<input class="f wide" id="${fid(i.p)}-g" data-p="${i.p}.gift" value="${esc(i.gift)}" placeholder="Gift received" aria-label="Gift received"><div class="ticks wide">${tick(i.p+'.thanks','Thank you sent')}</div></div>`).join('')}<div class="wide">${gotAdder(yr(r.p)+'.items')}</div><button class="lt wide" data-del="${r.p}" data-what="${esc(r.name)}’s list">Remove ${esc(r.name)}’s list</button></div>`:''}</div>`}).join('')||'<p class="empty">Nobody here.</p>'}${adder('received.items','Add someone else’s presents','name')}</div>`},
+  ${on?`<div class="form">${L.map(i=>`<div class="gift"><input class="f" id="${fid(i.p)}-f" data-p="${i.p}.from" value="${esc(i.from)}" aria-label="From" placeholder="From" style="font-weight:700">${del(i.p,'gift from '+(i.from||''))}<input class="f wide" id="${fid(i.p)}-g" data-p="${i.p}.gift" value="${esc(i.gift)}" placeholder="Gift received" aria-label="Gift received"><div class="ticks wide">${tick(i.p+'.thanks','Thank you sent')}${thankBox(i,r.name)}</div></div>`).join('')}<div class="wide">${gotAdder(yr(r.p)+'.items')}</div><button class="lt wide" data-del="${r.p}" data-what="${esc(r.name)}’s list">Remove ${esc(r.name)}’s list</button></div>`:''}</div>`}).join('')||'<p class="empty">Nobody here.</p>'}${adder('received.items','Add someone else’s presents','name')}</div>`},
 dinner(){return menu('dinner','Dinner',[['main','Main course','Add a dish'],['dessert','Dessert','Add a dessert']])},
 tea(){return menu('tea','Tea',[['buffet','Buffet','Add to the buffet']])},
 shopping(){const y=yr('shopping'),d=shopAll().filter(x=>x.done).length;return seg('shopping',SF)+`<div class="sheet"><h2>Shopping List</h2>${hint}${d?`<button class="lt" data-do="clear">Clear ${d} ticked</button>`:''}<div class="two">${AISLES.map(([k,t])=>`<section><div class="band">${t}</div>${lines(y+'.'+k,'Add an item')}</section>`).join('')}${mealShops().map(([p,t])=>list(p).length?`<section><div class="band">${esc(t)}</div>${lines(p,'Add an item')}</section>`:'').join('')}</div></div>`},
-notes(){const p=yr('notes')+'.text';return`<div class="sheet"><h2>Notes</h2><textarea class="f" id="notes" data-p="${p}" aria-label="Notes" placeholder="Write anything here">${esc(get(p))}</textarea></div>`}
+notes(){const p=yr('notes')+'.text';return seg('notes',ST)+`<div class="sheet narrow"><h2>Notes</h2><textarea class="f" id="notes" data-p="${p}" aria-label="Notes" placeholder="Write anything here">${esc(get(p))}</textarea></div>`}
 };
-const SG=[['gifts','To give'],['stockings','Stockings'],['received','Received']],SF=[['dinner','Dinner'],['tea','Tea'],['shopping','Shopping']];
+const SG=[['gifts','To give'],['stockings','Stockings'],['received','Received']],ST=[['todo','To do'],['notes','Notes']],SF=[['dinner','Dinner'],['tea','Tea'],['shopping','Shopping']];
 function menu(k,t,parts){const R=dayRow(),D_=R.find(d=>d.id===day)||R.find(d=>!d.p),own=!!D_.p;if(!own){day='xmas';editd=false}
   const y=own?D_.p+'.'+k:yr(k),last=`${k}.y.${Y-1}`,i=R.indexOf(D_),old=!days().length&&days(String(Y-1)).length,can=!own&&!parts.some(([a])=>list(y+'.'+a).length)&&parts.some(([a])=>list(last+'.'+a).length);
   return seg(k,SF)+`<div class="sheet"><div class="chips slide" id="rels" role="group" aria-label="Day" style="margin-top:0">${R.map(d=>`<button data-day="${d.id}" aria-pressed="${d===D_}">${esc(d.name)}</button>`).join('')}<button data-do="newday" aria-expanded="${newd}">+ Add a day</button></div>
   ${newd?`${adder(yr('dinner')+'.days','Name the day, like Boxing Day','name')}${old?`<button class="lt" data-do="olddays">Use last year’s days and menus</button>`:''}`:''}
-  <h2>${own?esc(D_.name):'Christmas'} ${t}</h2>${own?`<div class="ticks" style="margin-bottom:8px"><button class="btn" data-do="editday" aria-expanded="${editd}">${editd?'Done':'Edit day'}</button></div>${editd?`<div class="form">${field(D_.p+'.name','Day name',{wide:1})}<button class="btn" data-shift="-1" ${i?'':'disabled'}>Move earlier</button><button class="btn" data-shift="1" ${i<R.length-1?'':'disabled'}>Move later</button><button class="lt wide" data-del="${D_.p}" data-what="${esc(D_.name)}">Remove this day</button></div>`:''}`:''}${hint}${can?`<button class="btn" data-copy="${k}">Use last year’s menu</button>`:''}<div class="two">${parts.map(([a,h,ph])=>`<section><div class="band">${h}</div>${lines(y+'.'+a,ph,false)}</section>`).join('')}<section><div class="band">Shopping list</div>${lines(y+'.shop','Add an item')}</section><section><div class="band">Notes</div><textarea class="f" id="${fid(y+'.notes')}" data-p="${y}.notes" aria-label="${t} notes" placeholder="Timings, who’s bringing what…">${esc(get(y+'.notes'))}</textarea></section></div></div>`}
+  <h2>${own?esc(D_.name):'Christmas'} ${t}</h2>${own?`<div class="ticks" style="margin-bottom:8px"><button class="btn" data-do="editday" aria-expanded="${editd}">${editd?'Done':'Edit day'}</button></div>${editd?`<div class="form">${field(D_.p+'.name','Day name',{wide:1})}<button class="btn" data-shift="-1" ${i?'':'disabled'}>Move earlier</button><button class="btn" data-shift="1" ${i<R.length-1?'':'disabled'}>Move later</button><button class="lt wide" data-del="${D_.p}" data-what="${esc(D_.name)}">Remove this day</button></div>`:''}`:''}${hint}${can?`<button class="btn" data-copy="${k}">Use last year’s menu</button>`:''}<div class="two">${parts.map(([a,h,ph])=>`<section><div class="band">${h}</div>${lines(y+'.'+a,ph,false)}</section>`).join('')}<section><div class="band">Shopping list</div>${lines(y+'.shop','Add an item')}</section><section><div class="band">Notes</div><textarea class="f" id="${fid(y+'.notes')}" data-p="${y}.notes" aria-label="${t} notes" placeholder="Timings, who’s bringing what…">${esc(get(y+'.notes'))}</textarea></section></div>${cook(y,k,t,parts)}</div>`}
 
+const LOOKS=[['','Classic','#333537','#c5e0b3'],['berry','Berry','#5b1220','#f3c6c6'],['forest','Forest','#1f3d2e','#f1dd9b'],['midnight','Midnight','#16254a','#bcd7f2'],['candy','Candy','#93365f','#ffc9de']];
+const paint=()=>{const l=LOOKS.find(l=>l[0]===(document.documentElement.dataset.look||''))||LOOKS[0];document.querySelector('meta[name=theme-color]').content=l[2]};paint();
 /* ---------- first visit, and backup ---------- */
 const joinForm=()=>`<form class="form" data-join><label class="wide">Google web app address<input class="f" id="j-url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="wide">Passcode<input class="f" id="j-key" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn wide">Connect to Google Sheets</button></form>`;
 const loadBtn=t=>`<label class="btn file">${t}<input type="file" id="file"></label>`;
@@ -280,16 +362,29 @@ function welcome(){const on=store.linked;return`<div class="sheet cover"><h1>Chr
 function backup(){const on=store.linked;return`<div class="sheet" style="margin-top:28px"><h2>Backup</h2>${on?'':store.due?'<p class="nudge"><b>Time to save a backup.</b> If this device is lost or its browser data is cleared, your lists go too.</p>':''}<p id="backup" role="status">${esc(store.words())}</p>
   ${on?`<div class="ticks"><button class="btn" data-do="sync">Back up now</button><button class="btn" data-do="share">Copy private link</button></div><p class="sub" style="margin-top:8px">Open the private link on another phone to use the same lists there. Anyone with it can see and change everything.</p>`:''}
   <div class="ticks" style="margin:10px 0"><button class="btn" data-do="save">Save a backup file</button>${loadBtn('Load a backup file')}</div>${on?'':googleSetup()}</div>
+  <div class="sheet" style="margin-top:28px"><h2>Colours</h2><div class="looks" role="group" aria-label="Colours">${LOOKS.map(([k,t,a,b])=>`<button data-look="${k}" aria-pressed="${(document.documentElement.dataset.look||'')===k}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${t}</button>`).join('')}</div><p class="sub" style="margin-top:8px">Just for this device.</p></div>
   <div class="sheet" style="margin-top:28px"><h2>Tell a friend</h2><p>Send them their own empty planner. They won’t see any of your lists.</p><button class="btn" data-do="friend">Copy link for a friend</button></div><p class="copy">© 2026 DER-Dash. All rights reserved.</p>`}
 
 /* ---------- drawing ---------- */
 const typing=()=>{const e=document.activeElement;return main.contains(e)&&e.matches('textarea,select,input:not([type=checkbox])')};
 let late=false,down=false,lt,drag=null,drawn;
+const WIDE=matchMedia('(min-width:900px)');WIDE.addEventListener('change',()=>draw(true));
+let sideWas='',sideTop=0;
+function panes(){ // on a tablet: list on the left, the person you tapped on the right
+  const big=WIDE.matches,split=big&&!pick&&['cards','gifts','received'].includes(view),home=big&&view==='home'&&!store.empty;
+  main.classList.toggle('cols',split||home);main.classList.toggle('split',split);
+  const box=c=>{const d=document.createElement('div');d.className='pane';d.append(...c);return d};
+  if(home){const k=[...main.children];main.append(box(k.slice(0,3)),box(k.slice(3)))}
+  if(split){const b=main.querySelector('[data-open][aria-expanded=true]'),row=b?.closest('[data-item]'),f=row?.querySelector(':scope>.form'),side=document.createElement('div');side.id='side';side.className='sheet';
+    if(f){const h=document.createElement('h2');h.textContent=b.querySelector('span').textContent;side.append(h,f)}else side.innerHTML='<h2>Details</h2><p class="empty">Tap a name to see the details here.</p>';
+    main.append(box([...main.children]),side);if(sideWas===view+open)side.scrollTop=sideTop;sideWas=view+open}
+  for(const e of main.querySelectorAll('.prev'))e.style.zoom=e.parentElement.clientWidth/793.7}
+addEventListener('resize',()=>{for(const e of main.querySelectorAll('.prev'))e.style.zoom=e.parentElement.clientWidth/793.7});
 function draw(force){
   if(!ready)return;if(drag||!force&&(typing()||down)){late=true;return}late=false;
   const a=document.activeElement,id=main.contains(a)&&a.id,sel=id&&a.selectionStart!=null&&a.type!=='checkbox'?[a.selectionStart,a.selectionEnd]:null;
-  const drafts=[...main.querySelectorAll('.add input')].filter(e=>e.type==='checkbox'?e.checked:e.value).map(e=>[e.id,e.value]),y=scrollY,rx=drawn===view?['fl','rels'].map(i=>[i,$(i)?.scrollLeft||0]):[];drawn=view;
-  const wide=[...main.querySelectorAll('details[open]')].map(e=>e.id);main.innerHTML=V[view]();wide.forEach(i=>$(i)?.setAttribute('open',''));drafts.forEach(([i,v])=>{const e=$(i);if(e)e.type==='checkbox'?e.checked=true:e.value=v});
+  const drafts=[...main.querySelectorAll('.add input')].filter(e=>e.type==='checkbox'?e.checked:e.value).map(e=>[e.id,e.value]),y=scrollY,st=$('side')?.scrollTop||0,rx=drawn===view?['fl','rels'].map(i=>[i,$(i)?.scrollLeft||0]):[];drawn=view;sideTop=st;store.live(view==='shopping');
+  const wide=[...main.querySelectorAll('details[open]')].map(e=>e.id);main.innerHTML=V[view]();wide.forEach(i=>$(i)?.setAttribute('open',''));panes();drafts.forEach(([i,v])=>{const e=$(i);if(e)e.type==='checkbox'?e.checked=true:e.value=v});
   $('nav').innerHTML=TABS.map(([k,t,p])=>`<button data-go="${k}" ${(GROUP[view]||view)===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</button>`).join('');
   if(view==='cards')find();rx.forEach(([i,x])=>{if($(i))$(i).scrollLeft=x});
   if(id&&$(id)){$(id).focus({preventScroll:true});if(sel)try{$(id).setSelectionRange(...sel)}catch{}}scrollTo(0,y)}
@@ -300,13 +395,13 @@ main.addEventListener('focusout',()=>{late=true;later()});
 function find(){let n=0;for(const r of main.querySelectorAll('[data-find]')){const ok=q.toLowerCase().split(/\s+/).every(w=>r.dataset.find.includes(w));r.hidden=!ok;n+=ok}if($('none'))$('none').hidden=!q||n>0}
 let undo,tt;function toast(t,fn){undo=fn;$('toast').hidden=false;$('toast').firstElementChild.textContent=t;$('undo').hidden=!fn;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
 $('undo').onclick=()=>{undo?.();$('toast').hidden=true;draw(true)};
-function route(e){const v=e.state?.v||'home';if(v!==view){view=v;open=shown=pick='';draw(true);scrollTo(0,0)}}
+function route(e){const v=e.state?.v||'home';if(v!==view){view=v;open=shown=pick='';thx=null;draw(true);scrollTo(0,0)}}
 addEventListener('popstate',route);
-function go(v){$('toast').hidden=true;if(v===view){scrollTo(0,0);return}view=v;open=shown=pick='';draw(true);scrollTo(0,0);history.pushState({v},'')}
+function go(v){$('toast').hidden=true;if(v===view){scrollTo(0,0);return}view=v;open=shown=pick='';thx=null;draw(true);scrollTo(0,0);history.pushState({v},'')}
 
-main.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value.trim();find();return}
+main.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value.trim();find();return}if(t.id==='thx-t'){thx.text=t.value;$('thx-w').href=waLink(t.value);$('thx-s').href=smsLink(t.value);return}
   if(t.dataset.p&&t.type!=='checkbox'){put(t.dataset.p,t.value);const m=/^gifts\.items\.([^.]+)\./.exec(t.dataset.p),s=m&&$('sum-'+m[1]);if(s)s.textContent=giftLine({p:'gifts.items.'+m[1]})}});
-main.addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.files[0];t.value='';f?.text().then(x=>{store.load(x);draw(true);toast('Backup loaded')}).catch(()=>toast('That isn’t a planner backup file'));return}if(t.id==='year'){Y=t.value;open='';t.blur();draw(true);return}
+main.addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.files[0];t.value='';f?.text().then(x=>{store.load(x);draw(true);toast('Backup loaded')}).catch(()=>toast('That isn’t a planner backup file'));return}if(t.id==='lab-type'){lab.type=t.value;t.blur();draw(true);return}if(t.id==='lab-start'){lab.start=+t.value;t.blur();draw(true);return}if(t.id==='year'){thx=null;Y=t.value;open='';t.blur();draw(true);return}
   if(t.type==='checkbox'&&t.dataset.p){const p=t.dataset.p,v=t.checked;put(p,v,1);
     if(view==='cards'&&filter.cards==='send'&&v&&p.endsWith('.sent'))toast('Marked '+get(p.split('.').slice(0,3).join('.')).name+' as sent',()=>put(p,false,1));
     if(view==='gifts'&&filter.gifts!=='all'&&v)toast('Ticked off',()=>put(p,false,1));
@@ -325,9 +420,21 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   const p=f.dataset.add,id=uid();const more={};f.querySelectorAll('[data-f]').forEach(x=>{if(x.type==='checkbox'){if(x.checked)more[x.dataset.f]=true;x.checked=false;return}if(x!==i&&x.value.trim())more[x.dataset.f]=x.value.trim();x.value=''});put(p+'.'+id,{n:Date.now(),[f.dataset.key]:v,...more},1);i.value='';
   if(p.endsWith('.days')){if(/christmas eve/i.test(v))put(p+'.'+id+'.n',-1,1);day=id;newd=editd=false;document.activeElement.blur();draw(true);reveal();return}if(p==='cards.groups'){grp=pick=id;newg=false;q='';document.activeElement.blur();draw(true);scrollTo(0,0);return}if(p==='cards.items'){if(get('cards.groups.'+grp))put(p+'.'+id+'.gs.'+grp,true,1);filter.cards='all';q='';open=id}if(p==='stockings.items')filter.stockings='all';if(p==='received.items')filter.received='all';if(p==='gifts.items'){filter.gifts=rel='all';open=id}if(p==='received.items')open=id;
   const k=i.id;draw(true);$(k)?.focus()});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){const l=e.target.closest('.line');if(l&&!e.target.closest('label,input')){const f=l.querySelector('.f');f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}const d=b.dataset;
+const thanked=()=>{const p=thx.p,was=!!get(p+'.thanks');put(p+'.thanks',true,1);thx=null;setTimeout(()=>{draw(true);toast('Marked as thanked',was?null:()=>put(p+'.thanks',false,1))},400)};
+document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){thanked();return}const b=e.target.closest('button');if(!b){const l=e.target.closest('.line');if(l&&!e.target.closest('label,input')){const f=l.querySelector('.f');f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}const d=b.dataset;
   if(d.go)go(d.go);
-  else if(d.open){const at=b.getBoundingClientRect().top;open=open===d.open?'':d.open;shown='';draw(true);const n=main.querySelector(`[data-open="${d.open}"]`);if(n){scrollBy(0,n.getBoundingClientRect().top-at);n.focus({preventScroll:true})}}
+  else if(d.open){const at=b.getBoundingClientRect().top;open=open===d.open?'':d.open;shown='';thx=null;draw(true);const n=main.querySelector(`[data-open="${d.open}"]`);if(n){scrollBy(0,n.getBoundingClientRect().top-at);n.focus({preventScroll:true})}}
+  else if(d.thx){thx={p:d.thx,who:d.who,text:thankText(get(d.thx),d.who)};draw(true);$('thx-t').scrollIntoView({block:'center'})}
+  else if(d.tone!==undefined){thx.text=thankText(get(thx.p),thx.who,d.tone);draw(true)}
+  else if(d.do==='thxshut'){thx=null;draw(true)}
+  else if(d.do==='thxcopy')navigator.clipboard.writeText(thx.text).then(()=>{const p=thx.p;thx=null;put(p+'.thanks',true,1);draw(true);toast('Copied and marked as thanked',()=>put(p+'.thanks',false,1))},()=>toast('Couldn’t copy. Select the message and copy it'));
+  else if(d.do==='labels'){lab.who=get('cards.groups.'+grp)&&!get('cards.groups.'+grp+'.x')?grp:filter.cards==='send'?'send':'all';go('labels')}
+  else if(d.lab){lab.who=d.lab;draw(true)}
+  else if(d.do==='print'){$('print').innerHTML=labelSheets(labelPeople().filter(x=>String(x.address||'').trim())).join('');try{window.print()}catch{toast('This app can’t print. Open the planner in Chrome or Safari and try there')}}
+  else if(d.do==='cook'){cooking=!cooking;draw(true)}
+  else if(d.do==='starttodo'){starters().forEach((x,k)=>put(yr('notes')+'.todo.'+uid(),{n:Date.now()+k,...x},1));draw(true)}
+  else if(d.do==='oldtodo'){todos(String(Y-1)).forEach(x=>{const o=dated(x.due);put(yr('notes')+'.todo.'+uid(),{n:x.n,t:x.t,...(o?{due:iso(new Date(o.getFullYear()+1,o.getMonth(),o.getDate()))}:{})},1)});draw(true)}
+  else if(d.look!==undefined){document.documentElement.dataset.look=d.look;try{localStorage.setItem('christmas-planner-look',d.look)}catch{}paint();draw(true)}
   else if(d.show){shown=d.show;draw(true)}
   else if(d.filter){filter[view]=d.filter;open='';draw(true)}
   else if(d.grp){grp=d.grp;open='';newg=false;draw(true)}
@@ -339,12 +446,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
   else if(d.day){day=d.day;newd=editd=false;draw(true);reveal()}
   else if(d.do==='newday'){newd=!newd;draw(true);if(newd)main.querySelector('[data-add$=".days"] input')?.focus()}
   else if(d.do==='editday'){editd=!editd;draw(true)}
-  else if(d.do==='olddays'){for(const o of days(String(Y-1))){const m={};for(const[k,a]of[['dinner','main'],['dinner','dessert'],['tea','buffet']])for(const x of list(`${o.p}.${k}.${a}`))((m[k]??={})[a]??={})[uid()]={n:x.n,t:x.t};put(yr('dinner')+'.days.'+uid(),{name:o.name,n:o.n,...m},1)}newd=false;draw(true)}
+  else if(d.do==='olddays'){for(const o of days(String(Y-1))){const m={};for(const[k,a]of[['dinner','main'],['dinner','dessert'],['tea','buffet']])for(const x of list(`${o.p}.${k}.${a}`))((m[k]??={})[a]??={})[uid()]=dish(x);for(const k of['dinner','tea']){for(const x of list(`${o.p}.${k}.steps`))((m[k]??={}).steps??={})[uid()]=dish(x);for(const e of['eat','eat2'])if(o[k]?.[e])(m[k]??={})[e]=o[k][e]}put(yr('dinner')+'.days.'+uid(),{name:o.name,n:o.n,...m},1)}newd=false;draw(true)}
   else if(d.shift){const R=dayRow(),i=R.findIndex(x=>x.id===day),j=i+ +d.shift;if(R[j]){[R[i],R[j]]=[R[j],R[i]];const z=R.findIndex(x=>!x.p);R.forEach((x,k)=>x.p&&put(x.p+'.n',k-z,1))}draw(true);reveal()}
   else if(d.rel){rel=d.rel;open='';draw(true)}
   else if(d.sort!==undefined){sort[view]=d.sort;try{localStorage.setItem('christmas-planner-sort',JSON.stringify(sort))}catch{}draw(true)}
   else if(d.del){put(d.del+'.x',true,1);if(d.del.endsWith('.'+open))open='';toast((d.what||'Item')+' removed',()=>put(d.del+'.x',false,1));draw(true)}
-  else if(d.copy){const a=get(`${d.copy}.y.${Y-1}`);for(const k of['main','dessert','buffet'])for(const i of list(`${d.copy}.y.${Y-1}.${k}`))put(`${yr(d.copy)}.${k}.${uid()}`,{n:i.n,t:i.t});draw(true)}
+  else if(d.copy){const a=get(`${d.copy}.y.${Y-1}`);for(const k of['main','dessert','buffet','steps'])for(const i of list(`${d.copy}.y.${Y-1}.${k}`))put(`${yr(d.copy)}.${k}.${uid()}`,dish(i));for(const e of['eat','eat2'])if(a?.[e])put(yr(d.copy)+'.'+e,a[e]);draw(true)}
   else if(d.do==='clear'){const L=[...AISLES.map(([k])=>yr('shopping')+'.'+k),...mealShops().map(([p])=>p)].flatMap(p=>list(p)).filter(i=>i.done);L.forEach(i=>put(i.p+'.x',true));toast(L.length+' cleared',()=>L.forEach(i=>put(i.p+'.x',false)));draw(true)}
   else if(d.do==='sync')store.sync();
   else if(d.do==='blank'){store.blank();draw(true)}

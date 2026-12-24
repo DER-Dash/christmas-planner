@@ -6,6 +6,7 @@ const KEY='christmas-planner',LINK='christmas-planner-link';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const merge=(a,b)=>{for(const k of Object.keys(b))if(k!=='__proto__')isO(b[k])?merge(isO(a[k])?a[k]:(a[k]={}),b[k]):a[k]=b[k];return a};
+let live=false,touched=Date.now(),last=0;
 const cl=structuredClone,any=o=>Object.keys(o).length>0;
 const FKEY='christmas-planner-file';let file=read(FKEY,{since:0,saved:0,edits:0});const keep=()=>{try{localStorage.setItem(FKEY,JSON.stringify(file))}catch{}};
 let {S={},out={},at=0}=read(KEY,{}),link=read(LINK,null),flying=null,cb,timer,state='',full=false;
@@ -19,15 +20,16 @@ function connect(l){ // anything already on this phone joins what is in the Shee
   link=l;out=merge(cl(S),out);localStorage.setItem(LINK,JSON.stringify(l));history.replaceState(history.state,'',hash(l));save();return sync()}
 async function sync(){
   clearTimeout(timer);if(!link||flying)return;
+  last=Date.now();const stop=new AbortController(),late=setTimeout(()=>stop.abort(),30000);
   flying=out;out={};state='busy';tell();const body=JSON.stringify({key:link.key,patch:flying});
   try{
-    const r=await fetch(`https://script.google.com/macros/s/${link.id}/exec`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:body.length<50000});
+    const r=await fetch(`https://script.google.com/macros/s/${link.id}/exec`,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:stop.signal,keepalive:body.length<50000});
     const j=await r.json();if(!j.ok)throw Object.assign(Error(),{why:j.error});
     flying=null;S=merge(j.data,cl(out));at=Date.now();state='ok';save();show();
-    if(any(out))soon(1500)
-  }catch(e){out=merge(flying||{},out);flying=null;state=e.why==='key'?'key':'fail';save();if(any(out)&&state==='fail')soon(30000)}}
+    if(any(out))soon(live?300:1500)
+  }catch(e){out=merge(flying||{},out);flying=null;state=e.why==='key'?'key':'fail';save();if(any(out)&&state==='fail')soon(30000)}finally{clearTimeout(late)}}
 const soon=ms=>{clearTimeout(timer);timer=setTimeout(sync,ms)};
-function change(patch){file.since||=Date.now();file.edits++;keep();merge(S,cl(patch));merge(out,cl(patch));save();show();soon(1500)}
+function change(patch){file.since||=Date.now();file.edits++;keep();merge(S,cl(patch));merge(out,cl(patch));save();show();soon(live?300:1500)}
 
 const words=()=>{
   if(full)return'This phone’s storage is full, so changes may not be kept.';
@@ -40,6 +42,7 @@ const words=()=>{
 const tell=()=>{const e=document.getElementById('backup');if(e)e.textContent=words()};
 
 window.store={words,sync,
+  live(on){live=on},
   // nudge once there is something worth keeping and it has been a while
   get due(){return!link&&(file.edits>=40||file.edits>3&&Date.now()-(file.saved||file.since)>7*864e5)},
   filed(){file={since:file.since,saved:Date.now(),edits:0};keep()},
@@ -56,7 +59,10 @@ const h=parse(location.hash);
 if(h&&(!link||h.id!==link.id||h.key!==link.key))connect(h);
 else if(link){history.replaceState(history.state,'',hash(link));sync()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden||any(out))sync()});
-addEventListener('online',sync);setInterval(()=>document.hidden||sync(),60000);
+addEventListener('online',sync);
+// While the shopping list is open and in use, look for the other phone's changes every few seconds.
+addEventListener('pointerdown',()=>{touched=Date.now()},true);
+setInterval(()=>{if(document.hidden||flying)return;const quick=live&&state!=='fail'&&Date.now()-touched<6e5;if(Date.now()-last>=(quick?5000:60000))sync()},1000);
 addEventListener('hashchange',()=>{const l=parse(location.hash);if(l&&(l.id!==link?.id||l.key!==link?.key))connect(l)});
 navigator.storage?.persist?.();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');

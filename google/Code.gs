@@ -95,7 +95,7 @@ function tabs(book, data, changed) {
     write(book, 'Gifts received', ['Year', 'Name', 'From', 'Gift received', 'Thank you sent'], rows);
   }
   if (has(['dinner', 'tea', 'shopping'])) {
-    const rows = [], names = {main: 'Main course', dessert: 'Dessert', buffet: 'Buffet', shop: 'Shopping', butchers: 'Butchers', fresh: 'Fresh food', bakery: 'Bakery', frozen: 'Frozen food', cupboard: 'Food cupboard', drinks: 'Drinks', household: 'Household', other: 'Other'};
+    const rows = [], names = {main: 'Main course', dessert: 'Dessert', buffet: 'Buffet', steps: 'Cooking jobs', shop: 'Shopping', butchers: 'Butchers', fresh: 'Fresh food', bakery: 'Bakery', frozen: 'Frozen food', cupboard: 'Food cupboard', drinks: 'Drinks', household: 'Household', other: 'Other'};
     [['dinner', 'Dinner'], ['tea', 'Tea'], ['shopping', 'Shopping list']].forEach(d => years(data[d[0]]).forEach(y => {
       const v = data[d[0]].y[y];
       Object.keys(names).forEach(k => items(v[k]).forEach(i => rows.push([y, d[1], names[k], i.t, yes(i.done)])));
@@ -107,6 +107,11 @@ function tabs(book, data, changed) {
       if (v.notes) rows.push([y, title, 'Notes', v.notes, '']);
     })));
     write(book, 'Food and shopping', ['Year', 'List', 'Section', 'Item', 'Done'], rows);
+  }
+  if (has(['notes'])) {
+    const rows = [];
+    years(data.notes).forEach(y => items(data.notes.y[y].todo).sort((a, b) => String(a.due || '9').localeCompare(String(b.due || '9'))).forEach(i => rows.push([y, i.due, i.t, yes(i.done)])));
+    write(book, 'To do', ['Year', 'By when', 'Job', 'Done'], rows);
   }
   if (has(['notes'])) write(book, 'Notes', ['Year', 'Notes'], years(data.notes).map(y => [y, data.notes.y[y].text]));
 }
