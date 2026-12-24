@@ -114,6 +114,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:non
 .days{padding:10px 12px;margin-bottom:12px}.dayline .chips{margin:0}@media(min-width:700px){.dayline{display:flex;align-items:center;gap:10px}.dayline .chips{flex:1}.dayline .lt{flex:none}}
 .who{flex:1;display:grid}.who small{color:var(--soft);font-size:14px;padding:0 2px 6px;margin-top:-6px}.mix .line{cursor:default}
 #fresh{position:sticky;top:0;z-index:6;background:var(--red);color:light-dark(#fff,#111);display:flex;justify-content:center;align-items:center;gap:8px;font-weight:700;padding:4px 16px}#fresh button{text-decoration:underline;font-weight:700}
+.looks{margin-top:6px}.lk{display:block;margin-top:16px}.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}.scenes button{padding:6px 8px;text-align:left}.scenes svg{width:34px;height:34px;flex:none;background:var(--night);color:var(--flake)}
 .lt{background:none;border:0;text-decoration:underline;color:var(--red);font-weight:700;padding:0 4px;justify-self:start}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 22px}
 .empty{color:var(--soft);margin:12px 0}
@@ -139,8 +140,27 @@ const num=v=>parseFloat(String(v??'').replace(/[£,\s]/g,''))||0;
 const flake=(x,y,r,o,k)=>{let d='';for(let a=0;a<6;a++){const t=a*Math.PI/3+k,p=(l,s)=>`${(x+l*Math.cos(t)-s*Math.sin(t)).toFixed(1)} ${(y+l*Math.sin(t)+s*Math.cos(t)).toFixed(1)}`;
   d+=`M${x} ${y}L${p(r,0)}`;for(const[q,b]of[[.45,.24],[.7,.19]])d+=`M${p(r*(q+b),r*b)}L${p(r*q,0)}L${p(r*(q+b),-r*b)}`}
   return`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${Math.max(1.2,r/11)}" stroke-linecap="round" opacity="${o}"/>`};
+/* other backgrounds: each picture is drawn about 2 units wide, then scaled and turned */
+const starPath=(n,a,b)=>'M'+Array.from({length:n*2},(_,i)=>{const t=i*Math.PI/n-Math.PI/2,q=i%2?b:a;return(q*Math.cos(t)).toFixed(3)+' '+(q*Math.sin(t)).toFixed(3)}).join('L')+'Z';
+const leaf='M0 .1Q.18 -.12 .3 -.34Q.44 -.2 .62 -.38Q.7 -.2 .98 -.34Q.96 -.08 1.3 0Q.96 .08 .98 .34Q.7 .2 .62 .38Q.44 .2 .3 .34Q.18 .12 0 .1Z';
+const ART={
+  stars:R=>R()<.55?`<path d="${starPath(5,1,.42)}" fill="#f6d673"/>`:`<path d="${starPath(4,1,.16)}" fill="#fff"/>`,
+  holly:()=>`<g transform="translate(0 .15)"><g transform="rotate(-28)"><path d="${leaf}" fill="#4f9d5d"/><path d="M.1 0H1.15" stroke="#2f6e3d" stroke-width=".06"/></g><g transform="scale(-1 1) rotate(-28)"><path d="${leaf}" fill="#6bb377"/><path d="M.1 0H1.15" stroke="#3b8049" stroke-width=".06"/></g><g fill="#e0434f"><circle cx="-.17" cy=".08" r=".2"/><circle cx=".2" cy=".1" r=".2"/><circle cy="-.2" r=".2"/></g><g fill="#fff" opacity=".7"><circle cx="-.23" cy=".02" r=".05"/><circle cx=".14" cy=".04" r=".05"/><circle cx="-.06" cy="-.26" r=".05"/></g></g>`,
+  baubles:R=>{const[a,b]=[['#d8404c','#a92733'],['#eec35a','#c4922c'],['#f4f4f0','#c9cdca'],['#58a068','#38774a'],['#6fa8dc','#437bb0']][Math.floor(R()*5)];return`<path d="M0 -1V-1.7" stroke="#fff" stroke-width=".05" opacity=".6"/><circle r=".85" fill="${a}"/><path d="M-.83 .16A.85 .85 0 00.83 .16Q0 .5 -.83 .16Z" fill="${b}"/><path d="M-.84 -.1Q0 .24 .84 -.1L.83 .16Q0 .5 -.83 .16Z" fill="#fff" opacity=".55"/><rect x="-.17" y="-1.03" width=".34" height=".24" rx=".05" fill="#d9b55a"/><ellipse cx="-.36" cy="-.42" rx=".13" ry=".22" transform="rotate(35 -.36 -.42)" fill="#fff" opacity=".65"/>`},
+  trees:R=>{const g=R()<.5?['#4f9d5d','#3b8049']:['#7fbf8a','#5da06a'];return`<rect x="-.13" y=".75" width=".26" height=".32" fill="#9a6a43"/>${[[.8,.78,.12],[.63,.32,-.32],[.44,-.14,-.75]].map(([w,b,t])=>`<path d="M0 ${t-.25}Q${w*.4} ${b-.3} ${w} ${b}Q0 ${b+.17} ${-w} ${b}Q${-w*.4} ${b-.3} 0 ${t-.25}Z" fill="${g[0]}"/><path d="M0 ${t-.25}Q${w*.4} ${b-.3} ${w} ${b}Q${w*.5} ${b+.09} 0 ${b+.085}Z" fill="${g[1]}"/>`).join('')}<g fill="#f6d673"><circle cx="-.3" cy=".6" r=".08"/><circle cx=".12" cy="-.2" r=".07"/></g><g fill="#e0434f"><circle cx=".32" cy=".6" r=".08"/><circle cx="-.1" cy=".2" r=".08"/></g><path d="${starPath(5,.24,.1)}" transform="translate(0 -1.05)" fill="#f6d673"/>`},
+  canes:()=>`<g fill="none" stroke-width=".32" transform="translate(.12 0)"><path d="M.3 1V-.42A.42 .42 0 00-.54 -.42V-.22" stroke="#fff" stroke-linecap="round"/><path d="M.3 1V-.42A.42 .42 0 00-.54 -.42V-.22" stroke="#d8404c" stroke-dasharray=".2 .24"/></g>`};
+const SCENES=[['','Snowflakes'],['stars','Stars'],['holly','Holly'],['baubles','Baubles'],['trees','Trees'],['canes','Candy canes'],['lights','Fairy lights'],['plain','Plain']];
+let scene='';try{scene=localStorage.getItem('christmas-planner-scene')||''}catch{}if(!SCENES.some(([k])=>k===scene))scene='';
+const BULB=['#e0434f','#f6d673','#6bb377','#6fa8dc','#f08ac0'],bulb=(x,y,k,q=1)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${q})"><circle cy="13" r="15" fill="${BULB[k%5]}" opacity=".2"/><rect x="-3" y="0" width="6" height="6" fill="#9aa39d"/><path d="M-4.500 6Q-8 14 0 23Q8 14 4.500 6Z" fill="${BULB[k%5]}"/></g>`;
+const thumb=k=>`<svg viewBox="-1.5 -1.5 3 3" aria-hidden="true">${k===''?flake(0,0,1.2,1,.5).replace(/stroke-width="[^"]*"/,'stroke-width=".16"'):k==='lights'?`<path d="M-1.5 -.8Q0 .1 1.5 -.8" fill="none" stroke="#9aa39d" stroke-width=".1"/><g transform="scale(.045)">${bulb(-20,-10,0)}${bulb(0,-8,1)}${bulb(20,-10,3)}</g>`:ART[k]?ART[k](()=>.1):''}</svg>`;
 function snow(){let s=7;const R=()=>(s=s*16807%2147483647)/2147483647,w=innerWidth,h=innerHeight;let o='';
-  for(let i=0,n=Math.min(110,w*h/7500);i<n;i++){const e=R()<.6,x=e?(R()<.5?R()**2*w*.24:w-R()**2*w*.24):R()*w;o+=flake(Math.round(x),Math.round(R()*h),6+R()**2*30,(.25+R()*.7).toFixed(2),R())}
+  if(scene==='')for(let i=0,n=Math.min(110,w*h/7500);i<n;i++){const e=R()<.6,x=e?(R()<.5?R()**2*w*.24:w-R()**2*w*.24):R()*w;o+=flake(Math.round(x),Math.round(R()*h),6+R()**2*30,(.25+R()*.7).toFixed(2),R())}
+  else if(scene==='lights'){let k=0;for(let y=26,row=0;y<h+40;y+=118,row++){const step=Math.max(210,w/Math.max(1,Math.round(w/300))),from=row%2?-step/2:0,sag=40;let d='',b='';
+    for(let x=from;x<w;x+=step){d+=`M${x} ${y}Q${x+step/2} ${y+sag*2} ${x+step} ${y}`;for(let t=.08;t<1;t+=.14)b+=bulb(x+step*t,y+4*sag*t*(1-t),k++)}
+    o+=`<path d="${d}" fill="none" stroke="#7d8a80" stroke-width="2.500"/>${b}`}}
+  else if(ART[scene]){const P=[],tilt={trees:8,baubles:16,stars:70,holly:120,canes:80}[scene],small=scene==='stars';
+    for(let i=0;i<900&&P.length<(small?120:70);i++){const q=small?4+R()**2*17:15+R()*17,x=R()*w,y=R()*h;if(P.some(p=>Math.hypot(p.x-x,p.y-y)<(p.q+q)*(small?1.9:1.55)))continue;
+      P.push({x,y,q});o+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${((R()-.5)*tilt).toFixed(0)}) scale(${q.toFixed(1)})" opacity="${(small?.35+R()*.6:.6+R()*.4).toFixed(2)}">${ART[scene](R)}</g>`}}
   $('snow').innerHTML=o}
 let sw=0;const size=()=>{if(innerWidth!==sw){sw=innerWidth;snow()}};size();addEventListener('resize',size);
 
@@ -386,7 +406,7 @@ function welcome(){const on=store.linked;return`<div class="sheet cover"><h1>Chr
 function backup(){const on=store.linked;return`<div class="sheet" style="margin-top:28px"><h2>Backup</h2>${on?'':store.due?'<p class="nudge"><b>Time to save a backup.</b> If this device is lost or its browser data is cleared, your lists go too.</p>':''}<p id="backup" role="status">${esc(store.words())}</p>
   ${on?`<div class="ticks"><button class="btn" data-do="sync">Back up now</button><button class="btn" data-do="share">Copy private link</button></div><p class="sub" style="margin-top:8px">Open the private link on another phone to use the same lists there. Anyone with it can see and change everything.</p>`:''}
   <div class="ticks" style="margin:10px 0"><button class="btn" data-do="save">Save a backup file</button>${loadBtn('Load a backup file')}</div>${on?'':googleSetup()}</div>
-  <div class="sheet" style="margin-top:28px"><h2>Colours</h2><div class="looks" role="group" aria-label="Colours">${LOOKS.map(([k,t,a,b])=>`<button data-look="${k}" aria-pressed="${(document.documentElement.dataset.look||'')===k}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${t}</button>`).join('')}</div><p class="sub" style="margin-top:8px">Just for this device.</p></div>
+  <div class="sheet" style="margin-top:28px"><h2>Your Look</h2><b>Colours</b><div class="looks" role="group" aria-label="Colours">${LOOKS.map(([k,t,a,b])=>`<button data-look="${k}" aria-pressed="${(document.documentElement.dataset.look||'')===k}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${t}</button>`).join('')}</div><b class="lk">Background</b><div class="looks scenes" role="group" aria-label="Background">${SCENES.map(([k,t])=>`<button data-scene="${k}" aria-pressed="${scene===k}">${thumb(k)}${t}</button>`).join('')}</div><p class="sub" style="margin-top:8px">Just for this device.</p></div>
   <div class="sheet" style="margin-top:28px"><h2>Tell a friend</h2><p>Send them their own empty planner. They won’t see any of your lists.</p><button class="btn" data-do="friend">Copy link for a friend</button></div><p class="copy">© 2026 DER-Dash. All rights reserved.</p>`}
 
 /* ---------- drawing ---------- */
@@ -464,6 +484,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){than
   else if(d.do==='cook'){cooking=!cooking;draw(true)}
   else if(d.do==='starttodo'){starters().forEach((x,k)=>put(yr('notes')+'.todo.'+uid(),{n:Date.now()+k,...x},1));draw(true)}
   else if(d.do==='oldtodo'){todos(String(Y-1)).forEach(x=>{const o=dated(x.due);put(yr('notes')+'.todo.'+uid(),{n:x.n,t:x.t,...(o?{due:iso(new Date(o.getFullYear()+1,o.getMonth(),o.getDate()))}:{})},1)});draw(true)}
+  else if(d.scene!==undefined){scene=d.scene;try{localStorage.setItem('christmas-planner-scene',scene)}catch{}snow();draw(true)}
   else if(d.look!==undefined){document.documentElement.dataset.look=d.look;try{localStorage.setItem('christmas-planner-look',d.look)}catch{}paint();draw(true)}
   else if(d.show){shown=d.show;draw(true)}
   else if(d.filter){filter[view]=d.filter;open='';draw(true)}
