@@ -111,6 +111,9 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:non
 @media(min-width:900px){main{max-width:1240px}main:not(.cols) .cover{max-width:430px}main.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.cols .cover{max-width:none;margin:0 0 24px}.cols .pane>.sheet{margin-top:0!important;margin-bottom:24px}.cols .quick{margin-bottom:24px}
 #side{position:sticky;top:20px;max-height:calc(100vh - 110px);overflow:auto}.split [data-item]:has([aria-expanded=true]){background:var(--pale)}.split .row{padding-inline:8px}
 .narrow{max-width:760px;margin-inline:auto}}
+.days{padding:10px 12px;margin-bottom:12px}.dayline .chips{margin:0}@media(min-width:700px){.dayline{display:flex;align-items:center;gap:10px}.dayline .chips{flex:1}.dayline .lt{flex:none}}
+.who{flex:1;display:grid}.who small{color:var(--soft);font-size:14px;padding:0 2px 6px;margin-top:-6px}.mix .line{cursor:default}
+#fresh{position:sticky;top:0;z-index:6;background:var(--red);color:light-dark(#fff,#111);display:flex;justify-content:center;align-items:center;gap:8px;font-weight:700;padding:4px 16px}#fresh button{text-decoration:underline;font-weight:700}
 .lt{background:none;border:0;text-decoration:underline;color:var(--red);font-weight:700;padding:0 4px;justify-self:start}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 22px}
 .empty{color:var(--soft);margin:12px 0}
@@ -118,6 +121,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:non
 </style>
 <svg id="snow" aria-hidden="true"></svg>
 <div id="msg" role="status" hidden></div>
+<div id="fresh" role="status" hidden>A new version is ready. <button data-do="reload">Update now</button></div>
 <main id="main"><div class="sheet cover"><h1>Christmas Planner</h1><p>Opening your lists…</p></div></main>
 <div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
 <div id="print"></div>
@@ -192,7 +196,7 @@ const hint='<p class="sub">Press and hold an item, then drag it. You can drop it
 const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-go="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
 const chips=(cur,o)=>`<div class="chips slide" id="fl" role="group" aria-label="Show">${o.map(([v,t])=>`<button data-filter="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
 
-let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,thx=null,lab={who:'all',type:'L7160',start:1},cooking=false,qfor='',day='xmas',newd=false,editd=false,q='',firstCopy;
+let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,thx=null,lab={who:'all',type:'L7160',start:1},cooking=false,allDays=false,qfor='',day='xmas',newd=false,editd=false,q='',firstCopy;
 const TABS=[['home','Home','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'],['cards','Cards','<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'],['gifts','Gifts','<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4s4-2 5 3c1-5 5-5 5-3s-2 3-5 3"/>'],['dinner','Food','<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>'],['todo','To do','<path d="M4 5l2 2 3-4M4 12l2 2 3-4M4 19l2 2 3-4M12 6h8M12 13h8M12 20h8"/>']];
 const GROUP={present:'home',labels:'cards',notes:'todo',stockings:'gifts',received:'gifts',tea:'dinner',shopping:'dinner'};
 const AISLES=[['butchers','Butchers'],['fresh','Fresh food'],['bakery','Bakery'],['frozen','Frozen food'],['cupboard','Food cupboard'],['drinks','Drinks'],['household','Household'],['other','Other']];
@@ -203,9 +207,11 @@ const sorter=()=>`<div class="seg small">${[['','My order'],['az','A to Z']].map
 
 /* ---------- sums used in more than one place ---------- */
 const days=(y=Y)=>list('dinner.y.'+y+'.days'),dayRow=()=>[{id:'xmas',name:'Christmas Day',n:0},...days()].sort((a,b)=>(a.n||0)-(b.n||0));
-const mealShops=()=>[[yr('dinner')+'.shop','For dinner'],[yr('tea')+'.shop','For tea'],...dayRow().filter(d=>d.p).flatMap(d=>[[d.p+'.dinner.shop',`For ${d.name} dinner`],[d.p+'.tea.shop',`For ${d.name} tea`]])];
+const aisleRoot=d=>d.p?d.p+'.shopping':yr('shopping'),mealShop=(d,k)=>(d.p?d.p+'.'+k:yr(k))+'.shop';
+const thisDay=()=>{const R=dayRow(),d=R.find(d=>d.id===day)||R.find(d=>!d.p);if(!d.p){day='xmas';editd=false}return d};
+const shopLists=d=>[...AISLES.map(([k])=>aisleRoot(d)+'.'+k),mealShop(d,'dinner'),mealShop(d,'tea')];
 const cards=()=>list('cards.items'),people=()=>list('gifts.items');
-const shopAll=()=>[...AISLES.flatMap(([k])=>list(yr('shopping')+'.'+k)),...mealShops().flatMap(([p])=>list(p))];
+const shopAll=()=>dayRow().flatMap(shopLists).flatMap(p=>list(p));
 const thanks=()=>list('received.items').flatMap(p=>list(yr(p.p)+'.items'));
 function giftLine(p){const g=gifts(p.p),b=num(get(yr(p.p)+'.budget')),s=g.reduce((a,x)=>a+num(x.price),0);
   const parts=[g.length?`${g.filter(x=>x.bought).length} of ${g.length} bought, ${g.filter(x=>x.wrapped).length} wrapped`:'No gifts yet'];
@@ -340,15 +346,24 @@ received(){const A=list('received.items'),it=r=>list(yr(r.p)+'.items'),rf={all:(
   ${on?`<div class="form">${L.map(i=>`<div class="gift"><input class="f" id="${fid(i.p)}-f" data-p="${i.p}.from" value="${esc(i.from)}" aria-label="From" placeholder="From" style="font-weight:700">${del(i.p,'gift from '+(i.from||''))}<input class="f wide" id="${fid(i.p)}-g" data-p="${i.p}.gift" value="${esc(i.gift)}" placeholder="Gift received" aria-label="Gift received"><div class="ticks wide">${tick(i.p+'.thanks','Thank you sent')}${thankBox(i,r.name)}</div></div>`).join('')}<div class="wide">${gotAdder(yr(r.p)+'.items')}</div><button class="lt wide" data-del="${r.p}" data-what="${esc(r.name)}’s list">Remove ${esc(r.name)}’s list</button></div>`:''}</div>`}).join('')||'<p class="empty">Nobody here.</p>'}${adder('received.items','Add someone else’s presents','name')}</div>`},
 dinner(){return menu('dinner','Dinner',[['main','Main course','Add a dish'],['dessert','Dessert','Add a dessert']])},
 tea(){return menu('tea','Tea',[['buffet','Buffet','Add to the buffet']])},
-shopping(){const y=yr('shopping'),d=shopAll().filter(x=>x.done).length;return seg('shopping',SF)+`<div class="sheet"><h2>Shopping List</h2>${hint}${d?`<button class="lt" data-do="clear">Clear ${d} ticked</button>`:''}<div class="two">${AISLES.map(([k,t])=>`<section><div class="band">${t}</div>${lines(y+'.'+k,'Add an item')}</section>`).join('')}${mealShops().map(([p,t])=>list(p).length?`<section><div class="band">${esc(t)}</div>${lines(p,'Add an item')}</section>`:'').join('')}</div></div>`},
+shopping(){const R=dayRow(),d=thisDay(),every=allDays&&R.length>1,n=(every?shopAll():shopLists(d).flatMap(p=>list(p))).filter(x=>x.done).length,root=aisleRoot(d);
+  const mixed=ps=>`<div class="mix">${ps.flatMap(([p,tag])=>list(p).map(i=>({...i,tag}))).map(i=>`<div class="line ${i.done?'done':''}"><label><input type="checkbox" id="${fid(i.p)}-d" data-p="${i.p}.done" aria-label="Done: ${esc(i.t)}" ${i.done?'checked':''}></label><span class="who"><input class="f" id="${fid(i.p)}" data-p="${i.p}.t" value="${esc(i.t)}" aria-label="Item"><small>${esc(i.tag)}</small></span>${del(i.p,i.t)}</div>`).join('')}</div>`;
+  const menus=R.flatMap(x=>[[mealShop(x,'dinner'),x.name+' dinner'],[mealShop(x,'tea'),x.name+' tea']]);
+  return foodTop('shopping')+`<div class="sheet"><h2>${every?'All Shopping':(d.p?esc(d.name):'Christmas')+' Shopping'}</h2>
+  ${R.length>1?`<div class="seg small"><button data-all="" aria-pressed="${!every}">Just ${esc(d.name)}</button><button data-all="1" aria-pressed="${every}">All days</button></div>`:''}
+  ${every?`<p class="sub">Everything for every day. New items go on the ${esc(d.name)} list.</p>`:hint}${n?`<button class="lt" data-do="clear">Clear ${n} ticked</button>`:''}
+  <div class="two">${AISLES.map(([k,t])=>`<section><div class="band">${t}</div>${every?mixed(R.map(x=>[aisleRoot(x)+'.'+k,x.name]))+adder(root+'.'+k,'Add an item'):lines(root+'.'+k,'Add an item')}</section>`).join('')}
+  ${every?(menus.some(([p])=>list(p).length)?`<section><div class="band">From the menus</div>${mixed(menus)}</section>`:''):[['dinner','For dinner'],['tea','For tea']].map(([k,t])=>list(mealShop(d,k)).length?`<section><div class="band">${t}</div>${lines(mealShop(d,k),'Add an item')}</section>`:'').join('')}</div></div>`},
 notes(){const p=yr('notes')+'.text';return seg('notes',ST)+`<div class="sheet narrow"><h2>Notes</h2><textarea class="f" id="notes" data-p="${p}" aria-label="Notes" placeholder="Write anything here">${esc(get(p))}</textarea></div>`}
 };
 const SG=[['gifts','To give'],['stockings','Stockings'],['received','Received']],ST=[['todo','To do'],['notes','Notes']],SF=[['dinner','Dinner'],['tea','Tea'],['shopping','Shopping']];
-function menu(k,t,parts){const R=dayRow(),D_=R.find(d=>d.id===day)||R.find(d=>!d.p),own=!!D_.p;if(!own){day='xmas';editd=false}
-  const y=own?D_.p+'.'+k:yr(k),last=`${k}.y.${Y-1}`,i=R.indexOf(D_),old=!days().length&&days(String(Y-1)).length,can=!own&&!parts.some(([a])=>list(y+'.'+a).length)&&parts.some(([a])=>list(last+'.'+a).length);
-  return seg(k,SF)+`<div class="sheet"><div class="chips slide" id="rels" role="group" aria-label="Day" style="margin-top:0">${R.map(d=>`<button data-day="${d.id}" aria-pressed="${d===D_}">${esc(d.name)}</button>`).join('')}<button data-do="newday" aria-expanded="${newd}">+ Add a day</button></div>
+function foodTop(k){const R=dayRow(),d=thisDay(),i=R.indexOf(R.find(x=>x.id===d.id)),old=!days().length&&days(String(Y-1)).length;
+  return`<div class="sheet days"><div class="dayline"><div class="chips slide" id="rels" role="group" aria-label="Day">${R.map(x=>`<button data-day="${x.id}" aria-pressed="${x.id===d.id}">${esc(x.name)}</button>`).join('')}<button data-do="newday" aria-expanded="${newd}">+ Add a day</button></div>${d.p?`<button class="lt" data-do="editday" aria-expanded="${editd}">${editd?'Done':'Edit day'}</button>`:''}</div>
   ${newd?`${adder(yr('dinner')+'.days','Name the day, like Boxing Day','name')}${old?`<button class="lt" data-do="olddays">Use last year’s days and menus</button>`:''}`:''}
-  <h2>${own?esc(D_.name):'Christmas'} ${t}</h2>${own?`<div class="ticks" style="margin-bottom:8px"><button class="btn" data-do="editday" aria-expanded="${editd}">${editd?'Done':'Edit day'}</button></div>${editd?`<div class="form">${field(D_.p+'.name','Day name',{wide:1})}<button class="btn" data-shift="-1" ${i?'':'disabled'}>Move earlier</button><button class="btn" data-shift="1" ${i<R.length-1?'':'disabled'}>Move later</button><button class="lt wide" data-del="${D_.p}" data-what="${esc(D_.name)}">Remove this day</button></div>`:''}`:''}${hint}${can?`<button class="btn" data-copy="${k}">Use last year’s menu</button>`:''}<div class="two">${parts.map(([a,h,ph])=>`<section><div class="band">${h}</div>${lines(y+'.'+a,ph,false)}</section>`).join('')}<section><div class="band">Shopping list</div>${lines(y+'.shop','Add an item')}</section><section><div class="band">Notes</div><textarea class="f" id="${fid(y+'.notes')}" data-p="${y}.notes" aria-label="${t} notes" placeholder="Timings, who’s bringing what…">${esc(get(y+'.notes'))}</textarea></section></div>${cook(y,k,t,parts)}</div>`}
+  ${d.p&&editd?`<div class="form">${field(d.p+'.name','Day name',{wide:1})}<button class="btn" data-shift="-1" ${i?'':'disabled'}>Move earlier</button><button class="btn" data-shift="1" ${i<R.length-1?'':'disabled'}>Move later</button><button class="lt wide" data-del="${d.p}" data-what="${esc(d.name)}">Remove this day</button></div>`:''}</div>`+seg(k,SF)}
+function menu(k,t,parts){const D_=thisDay(),own=!!D_.p;
+  const y=own?D_.p+'.'+k:yr(k),last=`${k}.y.${Y-1}`,can=!own&&!parts.some(([a])=>list(y+'.'+a).length)&&parts.some(([a])=>list(last+'.'+a).length);
+  return foodTop(k)+`<div class="sheet"><h2>${own?esc(D_.name):'Christmas'} ${t}</h2>${hint}${can?`<button class="btn" data-copy="${k}">Use last year’s menu</button>`:''}<div class="two">${parts.map(([a,h,ph])=>`<section><div class="band">${h}</div>${lines(y+'.'+a,ph,false)}</section>`).join('')}<section><div class="band">Shopping list</div>${lines(y+'.shop','Add an item')}</section><section><div class="band">Notes</div><textarea class="f" id="${fid(y+'.notes')}" data-p="${y}.notes" aria-label="${t} notes" placeholder="Timings, who’s bringing what…">${esc(get(y+'.notes'))}</textarea></section></div>${cook(y,k,t,parts)}</div>`}
 
 const LOOKS=[['','Classic','#333537','#c5e0b3'],['berry','Berry','#5b1220','#f3c6c6'],['forest','Forest','#1f3d2e','#f1dd9b'],['midnight','Midnight','#16254a','#bcd7f2'],['candy','Candy','#93365f','#ffc9de']];
 const paint=()=>{const l=LOOKS.find(l=>l[0]===(document.documentElement.dataset.look||''))||LOOKS[0];document.querySelector('meta[name=theme-color]').content=l[2]};paint();
@@ -422,7 +437,9 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   const k=i.id;draw(true);$(k)?.focus()});
 const thanked=()=>{const p=thx.p,was=!!get(p+'.thanks');put(p+'.thanks',true,1);thx=null;setTimeout(()=>{draw(true);toast('Marked as thanked',was?null:()=>put(p+'.thanks',false,1))},400)};
 document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){thanked();return}const b=e.target.closest('button');if(!b){const l=e.target.closest('.line');if(l&&!e.target.closest('label,input')){const f=l.querySelector('.f');f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}const d=b.dataset;
-  if(d.go)go(d.go);
+  if(d.go){if(d.go==='shopping'&&b.closest('.jobs'))allDays=true;go(d.go)}
+  else if(d.all!==undefined){allDays=!!d.all;draw(true)}
+  else if(d.do==='reload')location.reload();
   else if(d.open){const at=b.getBoundingClientRect().top;open=open===d.open?'':d.open;shown='';thx=null;draw(true);const n=main.querySelector(`[data-open="${d.open}"]`);if(n){scrollBy(0,n.getBoundingClientRect().top-at);n.focus({preventScroll:true})}}
   else if(d.thx){thx={p:d.thx,who:d.who,text:thankText(get(d.thx),d.who)};draw(true);$('thx-t').scrollIntoView({block:'center'})}
   else if(d.tone!==undefined){thx.text=thankText(get(thx.p),thx.who,d.tone);draw(true)}
@@ -452,7 +469,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){than
   else if(d.sort!==undefined){sort[view]=d.sort;try{localStorage.setItem('christmas-planner-sort',JSON.stringify(sort))}catch{}draw(true)}
   else if(d.del){put(d.del+'.x',true,1);if(d.del.endsWith('.'+open))open='';toast((d.what||'Item')+' removed',()=>put(d.del+'.x',false,1));draw(true)}
   else if(d.copy){const a=get(`${d.copy}.y.${Y-1}`);for(const k of['main','dessert','buffet','steps'])for(const i of list(`${d.copy}.y.${Y-1}.${k}`))put(`${yr(d.copy)}.${k}.${uid()}`,dish(i));for(const e of['eat','eat2'])if(a?.[e])put(yr(d.copy)+'.'+e,a[e]);draw(true)}
-  else if(d.do==='clear'){const L=[...AISLES.map(([k])=>yr('shopping')+'.'+k),...mealShops().map(([p])=>p)].flatMap(p=>list(p)).filter(i=>i.done);L.forEach(i=>put(i.p+'.x',true));toast(L.length+' cleared',()=>L.forEach(i=>put(i.p+'.x',false)));draw(true)}
+  else if(d.do==='clear'){const L=(allDays&&dayRow().length>1?shopAll():shopLists(thisDay()).flatMap(p=>list(p))).filter(i=>i.done);L.forEach(i=>put(i.p+'.x',true));toast(L.length+' cleared',()=>L.forEach(i=>put(i.p+'.x',false)));draw(true)}
   else if(d.do==='sync')store.sync();
   else if(d.do==='blank'){store.blank();draw(true)}
   else if(d.do==='share')navigator.clipboard.writeText(store.share()).then(()=>toast('Private link copied'),()=>toast('Couldn’t copy. Copy the address from your browser instead'));
@@ -489,7 +506,7 @@ function follow(){
   const b=el.getBoundingClientRect();el.style.transform=`translateY(${y-b.top-b.height/2}px)`}
 function roll(){if(!drag)return;const t=110,b=innerHeight-150,v=drag.y<t?(drag.y-t)/6:drag.y>b?(drag.y-b)/6:0;if(v){scrollBy(0,Math.max(-16,Math.min(16,v)));drag.line?followLine():follow()}requestAnimationFrame(roll)}
 /* list items float under the finger while a gap shows where they will land */
-const lineGrip=t=>{const l=t.closest?.('.line');return l&&!t.closest('label,.del')&&!l.contains(document.activeElement?.closest?.('.f'))?l:null};
+const lineGrip=t=>{const l=t.closest?.('.line');return l?.dataset.line&&!t.closest('label,.del')&&!l.contains(document.activeElement?.closest?.('.f'))?l:null};
 function liftLine(){
   const{el,x,y}=press;press=null;const b=el.getBoundingClientRect(),ghost=el.cloneNode(true),gap=document.createElement('div');
   ghost.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));ghost.classList.add('ghost');ghost.style.width=b.width+'px';ghost.style.left=b.left+'px';
@@ -523,7 +540,7 @@ addEventListener('pointerup',()=>drop());addEventListener('pointercancel',()=>dr
 document.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(drag||press)e.preventDefault()});
 document.addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
-main.addEventListener('keydown',e=>{const l=e.altKey&&/^Arrow(Up|Down)$/.test(e.key)&&e.target.closest('.line');if(!l)return;e.preventDefault();
+main.addEventListener('keydown',e=>{const l=e.altKey&&/^Arrow(Up|Down)$/.test(e.key)&&e.target.closest('.line[data-line]');if(!l)return;e.preventDefault();
   const p=l.dataset.line,A=list(p.split('.').slice(0,-1).join('.')).map(x=>x.p),i=A.indexOf(p),j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=A.length)return;const o=A.filter(x=>x!==p);place(p,o[j-1],o[j]);draw(true)});
 main.addEventListener('keydown',e=>{if(!e.altKey||!/^Arrow(Up|Down)$/.test(e.key)||sort[view])return;const el=grip(e.target);if(!el)return;e.preventDefault();
   const K=kids(),i=K.indexOf(el),up=e.key==='ArrowUp';if(up?!i:i===K.length-1)return;const p=el.dataset.item,o=K.filter(x=>x!==el),j=up?i-1:i+1;
@@ -543,5 +560,7 @@ async function start(s){
     const same=ready&&JSON.stringify(next)===JSON.stringify(D);D=next;const first=!ready;ready=true;if(!same||first)draw(first)},
    ()=>{clearTimeout(slow);stop('The connection to your lists was lost. Close and reopen the planner.')})}
 start();
+if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{$('fresh').hidden=false});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{})});
 }
 </script></body></html>

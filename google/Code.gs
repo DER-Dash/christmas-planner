@@ -101,7 +101,7 @@ function tabs(book, data, changed) {
       Object.keys(names).forEach(k => items(v[k]).forEach(i => rows.push([y, d[1], names[k], i.t, yes(i.done)])));
       if (v.notes) rows.push([y, d[1], 'Notes', v.notes, '']);
     }));
-    years(data.dinner).forEach(y => items(data.dinner.y[y].days).forEach(d => [['dinner', 'dinner'], ['tea', 'tea']].forEach(m => {
+    years(data.dinner).forEach(y => items(data.dinner.y[y].days).forEach(d => [['dinner', 'dinner'], ['tea', 'tea'], ['shopping', 'shopping']].forEach(m => {
       const v = d[m[0]] || {}, title = d.name + ' ' + m[1];
       Object.keys(names).forEach(k => items(v[k]).forEach(i => rows.push([y, title, names[k], i.t, yes(i.done)])));
       if (v.notes) rows.push([y, title, 'Notes', v.notes, '']);
