@@ -116,6 +116,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:non
 #fresh{position:sticky;top:0;z-index:6;background:var(--red);color:light-dark(#fff,#111);display:flex;justify-content:center;align-items:center;gap:8px;font-weight:700;padding:4px 16px}#fresh button{text-decoration:underline;font-weight:700}
 .looks{margin-top:6px}.lk{display:block;margin-top:16px}.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}.scenes button{padding:6px 8px;text-align:left}.scenes svg{width:34px;height:34px;flex:none;background:var(--night);color:var(--flake)}
 .stars{display:flex;gap:4px;margin:6px 0 16px}.stars button{padding:4px;width:52px}.stars svg{width:40px;height:40px;display:block;fill:none;stroke:var(--line);stroke-width:.1;stroke-linejoin:round}.stars .on{fill:#f0b93a}
+.add.dish{flex-wrap:wrap}.add.dish>.f{flex:1 1 0}.add.dish .tick{flex:1 0 100%}.buy.on{color:var(--red)}
 .lt{background:none;border:0;text-decoration:underline;color:var(--red);font-weight:700;padding:0 4px;justify-self:start}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 22px}
 .empty{color:var(--soft);margin:12px 0}
@@ -217,7 +218,7 @@ const hint='<p class="sub">Press and hold an item, then drag it. You can drop it
 const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-go="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
 const chips=(cur,o)=>`<div class="chips slide" id="fl" role="group" aria-label="Show">${o.map(([v,t])=>`<button data-filter="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
 
-let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,thx=null,lab={who:'all',type:'L7160',start:1},cooking=false,sending=null,fb={stars:0,again:'',text:'',name:''},fbBusy=false,allDays=false,qfor='',day='xmas',newd=false,editd=false,q='',firstCopy;
+let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,thx=null,lab={who:'all',type:'L7160',start:1},cooking=false,shopToo=false,sending=null,fb={stars:0,again:'',text:'',name:''},fbBusy=false,allDays=false,qfor='',day='xmas',newd=false,editd=false,q='',firstCopy;
 const TABS=[['home','Home','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'],['cards','Cards','<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'],['gifts','Gifts','<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4s4-2 5 3c1-5 5-5 5-3s-2 3-5 3"/>'],['dinner','Food','<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>'],['todo','To do','<path d="M4 5l2 2 3-4M4 12l2 2 3-4M4 19l2 2 3-4M12 6h8M12 13h8M12 20h8"/>']];
 const GROUP={present:'home',feedback:'home',labels:'cards',notes:'todo',stockings:'gifts',received:'gifts',tea:'dinner',shopping:'dinner'};
 const AISLES=[['butchers','Butchers'],['fresh','Fresh food'],['bakery','Bakery'],['frozen','Frozen food'],['cupboard','Food cupboard'],['drinks','Drinks'],['household','Household'],['other','Other']];
@@ -255,11 +256,13 @@ function cook(y,k,t,parts){
   const D=[...parts.flatMap(([a])=>list(y+'.'+a).map(x=>({...x,at:a==='dessert'?sweet:base}))),...list(y+'.steps').map(x=>({...x,at:base,own:1}))];
   const P=D.filter(x=>mins(x.mins)).flatMap(x=>{const m=mins(x.mins),w=mins(x.rest),s=x.at-w-m;return[{at:s,h:x.own?`<b>${esc(x.t)}</b> (allow ${span(m)})`:`Start <b>${esc(x.t)}</b> (${span(m)})`},...(w?[{at:x.at-w,h:`<b>${esc(x.t)}</b> done. Leave for ${span(w)}`}]:[])]}).sort((a,b)=>a.at-b.at);
   const time=(p,v,l)=>`<label><b>${l}</b><input class="f" type="time" id="${fid(p)}" data-p="${p}" value="${clock(v)}"></label>`,n=(x,f,l)=>`<input class="f" id="${fid(x.p)}-${f}" data-p="${x.p}.${f}" value="${esc(x[f])}" inputmode="numeric" placeholder="0" aria-label="${esc(x.t)}: ${l}">`;
+  const HEAT=y+'.heat',hv=get(HEAT)??'15',heat=mins(hv),first=P.length&&heat?Math.min(...D.filter(x=>!x.own&&mins(x.mins)).map(x=>x.at-mins(x.rest)-mins(x.mins))):Infinity;
+  if(first<Infinity){P.push({at:first-heat,heat:1,h:`<b>Turn the oven on</b> (${span(heat)} to heat up)`})}
   const end=[{at:base,h:'Eat!'},...(des&&D.some(x=>x.at===sweet&&mins(x.mins))?[{at:sweet,h:'Dessert!'}]:[])];
-  const all=[...P,...end].sort((a,b)=>a.at-b.at);
-  return`<section><div class="band">Cooking times</div>${!cooking?`<p class="sub" style="margin:10px 0">Say when you want to eat, and see when to start each dish.</p><button class="btn" data-do="cook">Work out cooking times</button>`:`<div class="form">${time(E,base,'Eat at')}${des?time(E2,sweet,'Dessert at'):''}</div>
+  const all=[...P,...end].sort((a,b)=>a.at-b.at||(b.heat||0)-(a.heat||0));
+  return`<section><div class="band">Cooking times</div>${!cooking?`<p class="sub" style="margin:10px 0">Say when you want to eat, and see when to start each dish.</p><button class="btn" data-do="cook">Work out cooking times</button>`:`<div class="form">${time(E,base,'Eat at')}${des?time(E2,sweet,'Dessert at'):''}<label class="wide"><b>Heat the oven for (minutes)</b><input class="f" id="${fid(HEAT)}" data-p="${HEAT}" value="${esc(hv)}" inputmode="numeric" placeholder="0"></label><p class="sub wide" style="margin:0">The oven goes on before the first dish. Put 0 if you don’t need it.</p></div>
   <div class="cook"><b>Dish</b><b>Cooking minutes</b><b>Resting minutes</b>${D.map(x=>`<span class="nm">${esc(x.t)}${x.own?del(x.p,x.t):''}</span>${n(x,'mins','cooking minutes')}${n(x,'rest','resting minutes')}`).join('')}</div>
-  ${adder(y+'.steps','Add a job, like heating the oven')}
+  ${adder(y+'.steps','Add a job, like lay the table')}
   ${P.length?`<ol class="plan">${all.map(x=>`<li><time>${clock(x.at)}</time><span>${x.h}${x.at<0?' <span class="late">the day before</span>':''}</span></li>`).join('')}</ol>`:'<p class="empty">Add some cooking minutes and your timetable appears here.</p>'}
   <p class="sub">Use the times on the packet or in your recipe, and check meat is cooked right through before serving.</p><button class="lt" data-do="cook">Hide cooking times</button>`}</section>`}
 
@@ -411,9 +414,13 @@ function foodTop(k){const R=dayRow(),d=thisDay(),i=R.indexOf(R.find(x=>x.id===d.
   return`<div class="sheet days"><div class="dayline"><div class="chips slide" id="rels" role="group" aria-label="Day">${R.map(x=>`<button data-day="${x.id}" aria-pressed="${x.id===d.id}">${esc(x.name)}</button>`).join('')}<button data-do="newday" aria-expanded="${newd}">+ Add a day</button></div>${d.p?`<button class="lt" data-do="editday" aria-expanded="${editd}">${editd?'Done':'Edit day'}</button>`:''}</div>
   ${newd?`${adder(yr('dinner')+'.days','Name the day, like Boxing Day','name')}${old?`<button class="lt" data-do="olddays">Use last year’s days and menus</button>`:''}`:''}
   ${d.p&&editd?`<div class="form">${field(d.p+'.name','Day name',{wide:1})}<button class="btn" data-shift="-1" ${i?'':'disabled'}>Move earlier</button><button class="btn" data-shift="1" ${i<R.length-1?'':'disabled'}>Move later</button><button class="lt wide" data-del="${d.p}" data-what="${esc(d.name)}">Remove this day</button></div>`:''}</div>`+seg(k,SF)}
+const basket=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 11H5zM8 9l3-6M16 9l-3-6"/>${on?'<path d="M9 14.500l2.200 2.200 4-4.400"/>':'<path d="M12 12v5M9.500 14.500h5"/>'}</svg>`;
+const dishLines=(p,ph,shop)=>{const got=new Set(shopLists(thisDay()).flatMap(l=>list(l)).map(x=>x.of).filter(Boolean)),k=p.replace(/\./g,'-');
+  return`<div data-list="${p}">${list(p).map(i=>{const on=got.has(i.k||i.id);return`<div class="line" data-line="${i.p}"><input class="f" id="${fid(i.p)}" data-p="${i.p}.t" value="${esc(i.t)}" aria-label="Item"><button class="del buy ${on?'on':''}" data-buy="${i.p}" data-shop="${shop}" aria-label="${on?`${esc(i.t)} is on the shopping list`:`Add ${esc(i.t)} to the shopping list`}">${basket(on)}</button>${del(i.p,i.t)}</div>`}).join('')}</div>
+  <form class="add dish" data-add="${p}" data-key="t" data-dish="${shop}"><input class="f" id="a-${k}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" enterkeyhint="done"><button>Add</button><label class="tick"><input type="checkbox" class="too" id="too-${k}" ${shopToo?'checked':''}>Add to shopping list too</label></form>`};
 function menu(k,t,parts){const D_=thisDay(),own=!!D_.p;
   const y=own?D_.p+'.'+k:yr(k),last=`${k}.y.${Y-1}`,can=!own&&!parts.some(([a])=>list(y+'.'+a).length)&&parts.some(([a])=>list(last+'.'+a).length);
-  return foodTop(k)+`<div class="sheet"><h2>${own?esc(D_.name):'Christmas'} ${t}</h2>${hint}${can?`<button class="btn" data-copy="${k}">Use last year’s menu</button>`:''}<div class="two">${parts.map(([a,h,ph])=>`<section><div class="band">${h}</div>${lines(y+'.'+a,ph,false)}</section>`).join('')}<section><div class="band">Shopping list</div>${lines(y+'.shop','Add an item')}</section><section><div class="band">Notes</div><textarea class="f" id="${fid(y+'.notes')}" data-p="${y}.notes" aria-label="${t} notes" placeholder="Timings, who’s bringing what…">${esc(get(y+'.notes'))}</textarea></section></div>${cook(y,k,t,parts)}</div>`}
+  return foodTop(k)+`<div class="sheet"><h2>${own?esc(D_.name):'Christmas'} ${t}</h2>${hint}${can?`<button class="btn" data-copy="${k}">Use last year’s menu</button>`:''}<div class="two">${parts.map(([a,h,ph])=>`<section><div class="band">${h}</div>${dishLines(y+'.'+a,ph,y+'.shop')}</section>`).join('')}<section><div class="band">Shopping list</div>${lines(y+'.shop','Add an item')}</section><section><div class="band">Notes</div><textarea class="f" id="${fid(y+'.notes')}" data-p="${y}.notes" aria-label="${t} notes" placeholder="Timings, who’s bringing what…">${esc(get(y+'.notes'))}</textarea></section></div>${cook(y,k,t,parts)}</div>`}
 
 const LOOKS=[['','Classic','#333537','#c5e0b3'],['berry','Berry','#5b1220','#f3c6c6'],['forest','Forest','#1f3d2e','#f1dd9b'],['midnight','Midnight','#16254a','#bcd7f2'],['candy','Candy','#93365f','#ffc9de']];
 const paint=()=>{const l=LOOKS.find(l=>l[0]===(document.documentElement.dataset.look||''))||LOOKS[0];document.querySelector('meta[name=theme-color]').content=l[2]};paint();
@@ -467,7 +474,7 @@ function go(v){$('toast').hidden=true;if(v===view){scrollTo(0,0);return}view=v;o
 
 main.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value.trim();find();return}if(t.id==='fb-text'||t.id==='fb-name'){fb[t.id.slice(3)]=t.value;fbLinks();return}if(t.id==='send-t'){sending=t.value;$('send-w').href=waLink(sending);$('send-s').href=smsLink(sending);$('send-m').href=mailLink(sending);return}if(t.id==='thx-t'){thx.text=t.value;$('thx-w').href=waLink(t.value);$('thx-s').href=smsLink(t.value);return}
   if(t.dataset.p&&t.type!=='checkbox'){put(t.dataset.p,t.value);const m=/^gifts\.items\.([^.]+)\./.exec(t.dataset.p),s=m&&$('sum-'+m[1]);if(s)s.textContent=giftLine({p:'gifts.items.'+m[1]})}});
-main.addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.files[0];t.value='';f?.text().then(x=>{store.load(x);draw(true);toast('Backup loaded')}).catch(()=>toast('That isn’t a planner backup file'));return}if(t.id==='lab-type'){lab.type=t.value;t.blur();draw(true);return}if(t.id==='lab-start'){lab.start=+t.value;t.blur();draw(true);return}if(t.id==='year'){thx=sending=null;Y=t.value;open='';t.blur();draw(true);return}
+main.addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.files[0];t.value='';f?.text().then(x=>{store.load(x);draw(true);toast('Backup loaded')}).catch(()=>toast('That isn’t a planner backup file'));return}if(t.classList.contains('too')){shopToo=t.checked;for(const x of main.querySelectorAll('.too'))x.checked=shopToo;return}if(t.id==='lab-type'){lab.type=t.value;t.blur();draw(true);return}if(t.id==='lab-start'){lab.start=+t.value;t.blur();draw(true);return}if(t.id==='year'){thx=sending=null;Y=t.value;open='';t.blur();draw(true);return}
   if(t.type==='checkbox'&&t.dataset.p){const p=t.dataset.p,v=t.checked;put(p,v,1);
     if(view==='cards'&&filter.cards==='send'&&v&&p.endsWith('.sent'))toast('Marked '+get(p.split('.').slice(0,3).join('.')).name+' as sent',()=>put(p,false,1));
     if(view==='gifts'&&filter.gifts!=='all'&&v)toast('Ticked off',()=>put(p,false,1));
@@ -484,6 +491,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.matches('[data-paste]')){const ok=store.open($('j-link').value);toast(ok?'Opening your lists…':'That doesn’t look like the private link');if(!ok)return;document.activeElement.blur();draw(true);return}
   const i=f.querySelector('input'),v=i.value.trim();if(!v){i.focus();return}
   const p=f.dataset.add,id=uid();const more={};f.querySelectorAll('[data-f]').forEach(x=>{if(x.type==='checkbox'){if(x.checked)more[x.dataset.f]=true;x.checked=false;return}if(x!==i&&x.value.trim())more[x.dataset.f]=x.value.trim();x.value=''});put(p+'.'+id,{n:Date.now(),[f.dataset.key]:v,...more},1);i.value='';
+  if(f.dataset.dish&&shopToo){put(f.dataset.dish+'.'+uid(),{n:Date.now(),t:v,of:id},1);toast(v+' added here and to the shopping list')}
   if(p.endsWith('.days')){if(/christmas eve/i.test(v))put(p+'.'+id+'.n',-1,1);day=id;sending=null;newd=editd=false;document.activeElement.blur();draw(true);reveal();return}if(p==='cards.groups'){grp=pick=id;newg=false;q='';document.activeElement.blur();draw(true);scrollTo(0,0);return}if(p==='cards.items'){if(get('cards.groups.'+grp))put(p+'.'+id+'.gs.'+grp,true,1);filter.cards='all';q='';open=id}if(p==='stockings.items')filter.stockings='all';if(p==='received.items')filter.received='all';if(p==='gifts.items'){filter.gifts=rel='all';open=id}if(p==='received.items')open=id;
   const k=i.id;draw(true);$(k)?.focus()});
 const thanked=()=>{const p=thx.p,was=!!get(p+'.thanks');put(p+'.thanks',true,1);thx=null;setTimeout(()=>{draw(true);toast('Marked as thanked',was?null:()=>put(p+'.thanks',false,1))},400)};
@@ -500,6 +508,9 @@ document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){than
   else if(d.again){fb.again=fb.again===d.again?'':d.again;draw(true)}
   else if(d.do==='fbsend')fbSend();
   else if(d.do==='fbcopy'){if(fbEmpty())toast('Tap a star or write a few words first');else navigator.clipboard.writeText(fbText()).then(()=>toast('Copied. Paste it into a message'),()=>toast('Couldn’t copy. Try one of the other buttons'))}
+  else if(d.buy){const x=get(d.buy),key=x.k||d.buy.split('.').pop();
+    if(shopLists(thisDay()).some(l=>list(l).some(i=>i.of===key)))toast(x.t+' is already on the shopping list');
+    else{const q=d.shop+'.'+uid();put(q,{n:Date.now(),t:x.t,of:key},1);toast(x.t+' added to the shopping list',()=>put(q+'.x',true,1));draw(true)}}
   else if(d.thx){thx={p:d.thx,who:d.who,text:thankText(get(d.thx),d.who)};draw(true);$('thx-t').scrollIntoView({block:'center'})}
   else if(d.tone!==undefined){thx.text=thankText(get(thx.p),thx.who,d.tone);draw(true)}
   else if(d.do==='thxshut'){thx=null;draw(true)}
@@ -523,12 +534,12 @@ document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){than
   else if(d.day){day=d.day;sending=null;newd=editd=false;draw(true);reveal()}
   else if(d.do==='newday'){newd=!newd;draw(true);if(newd)main.querySelector('[data-add$=".days"] input')?.focus()}
   else if(d.do==='editday'){editd=!editd;draw(true)}
-  else if(d.do==='olddays'){for(const o of days(String(Y-1))){const m={};for(const[k,a]of[['dinner','main'],['dinner','dessert'],['tea','buffet']])for(const x of list(`${o.p}.${k}.${a}`))((m[k]??={})[a]??={})[uid()]=dish(x);for(const k of['dinner','tea']){for(const x of list(`${o.p}.${k}.steps`))((m[k]??={}).steps??={})[uid()]=dish(x);for(const e of['eat','eat2'])if(o[k]?.[e])(m[k]??={})[e]=o[k][e]}put(yr('dinner')+'.days.'+uid(),{name:o.name,n:o.n,...m},1)}newd=false;draw(true)}
+  else if(d.do==='olddays'){for(const o of days(String(Y-1))){const m={};for(const[k,a]of[['dinner','main'],['dinner','dessert'],['tea','buffet']])for(const x of list(`${o.p}.${k}.${a}`))((m[k]??={})[a]??={})[uid()]=dish(x);for(const k of['dinner','tea']){for(const x of list(`${o.p}.${k}.steps`))((m[k]??={}).steps??={})[uid()]=dish(x);for(const e of['eat','eat2','heat'])if(o[k]?.[e]!=null)(m[k]??={})[e]=o[k][e]}put(yr('dinner')+'.days.'+uid(),{name:o.name,n:o.n,...m},1)}newd=false;draw(true)}
   else if(d.shift){const R=dayRow(),i=R.findIndex(x=>x.id===day),j=i+ +d.shift;if(R[j]){[R[i],R[j]]=[R[j],R[i]];const z=R.findIndex(x=>!x.p);R.forEach((x,k)=>x.p&&put(x.p+'.n',k-z,1))}draw(true);reveal()}
   else if(d.rel){rel=d.rel;open='';draw(true)}
   else if(d.sort!==undefined){sort[view]=d.sort;try{localStorage.setItem('christmas-planner-sort',JSON.stringify(sort))}catch{}draw(true)}
   else if(d.del){put(d.del+'.x',true,1);if(d.del.endsWith('.'+open))open='';toast((d.what||'Item')+' removed',()=>put(d.del+'.x',false,1));draw(true)}
-  else if(d.copy){const a=get(`${d.copy}.y.${Y-1}`);for(const k of['main','dessert','buffet','steps'])for(const i of list(`${d.copy}.y.${Y-1}.${k}`))put(`${yr(d.copy)}.${k}.${uid()}`,dish(i));for(const e of['eat','eat2'])if(a?.[e])put(yr(d.copy)+'.'+e,a[e]);draw(true)}
+  else if(d.copy){const a=get(`${d.copy}.y.${Y-1}`);for(const k of['main','dessert','buffet','steps'])for(const i of list(`${d.copy}.y.${Y-1}.${k}`))put(`${yr(d.copy)}.${k}.${uid()}`,dish(i));for(const e of['eat','eat2','heat'])if(a?.[e]!=null)put(yr(d.copy)+'.'+e,a[e]);draw(true)}
   else if(d.do==='clear'){const L=(allDays&&dayRow().length>1?shopAll():shopLists(thisDay()).flatMap(p=>list(p))).filter(i=>i.done);L.forEach(i=>put(i.p+'.x',true));toast(L.length+' cleared',()=>L.forEach(i=>put(i.p+'.x',false)));draw(true)}
   else if(d.do==='sync')store.sync();
   else if(d.do==='blank'){store.blank();draw(true)}
@@ -585,7 +596,7 @@ function dropLine(cancel){
   ghost.remove();drag=null;swallow=true;setTimeout(()=>swallow=false,400);
   if(!cancel&&!still){const v=get(p),name=v.t||'Item';
     if(from===to)toast(name+' moved',place(p,prev,next));
-    else{const q=to+'.'+uid();put(q,{...v},1);place(q,prev,next);put(p+'.x',true,1);toast(name+' moved',()=>{put(q+'.x',true,1);put(p+'.x',false,1)})}}
+    else{const q=to+'.'+uid();put(q,{...v,k:v.k||p.split('.').pop()},1);place(q,prev,next);put(p+'.x',true,1);toast(name+' moved',()=>{put(q+'.x',true,1);put(p+'.x',false,1)})}}
   draw(true)}
 function drop(cancel){
   clearTimeout(press?.t);press=null;if(swallow)setTimeout(()=>swallow=false,400);if(!drag)return;if(drag.line)return dropLine(cancel);
