@@ -387,7 +387,7 @@ const SG=[['gifts','To give'],['stockings','Stockings'],['received','Received']]
 /* ---------- feedback ----------
    Paste the web app address of google/Feedback.gs between the quotes to have feedback sent straight to a Google Sheet.
    While it is empty, people send it themselves by WhatsApp, text or email. */
-const FEEDBACK_URL='';
+const FEEDBACK_URL='https://script.google.com/macros/s/AKfycbyWoMx4aM1GlpIx-pK9ZbdmnwmTSbrLDICnUKtn8U8N94VpYspyNVC7EP1D_QgssWVs/exec';
 const fbText=()=>['Christmas planner feedback',fb.stars?`Rating: ${fb.stars} out of 5`:'',fb.again?`Would use it next year: ${fb.again}`:'',fb.text.trim(),fb.name.trim()?'From '+fb.name.trim():''].filter(Boolean).join('\n\n');
 const fbLinks=()=>{const t=fbText();if($('fb-w')){$('fb-w').href=waLink(t);$('fb-s').href=smsLink(t);$('fb-m').href=mailLink(t)}};
 const fbEmpty=()=>!fb.text.trim()&&!fb.stars&&!fb.again;
