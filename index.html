@@ -115,6 +115,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:non
 .who{flex:1;display:grid}.who small{color:var(--soft);font-size:14px;padding:0 2px 6px;margin-top:-6px}.mix .line{cursor:default}
 #fresh{position:sticky;top:0;z-index:6;background:var(--red);color:light-dark(#fff,#111);display:flex;justify-content:center;align-items:center;gap:8px;font-weight:700;padding:4px 16px}#fresh button{text-decoration:underline;font-weight:700}
 .looks{margin-top:6px}.lk{display:block;margin-top:16px}.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}.scenes button{padding:6px 8px;text-align:left}.scenes svg{width:34px;height:34px;flex:none;background:var(--night);color:var(--flake)}
+.stars{display:flex;gap:4px;margin:6px 0 16px}.stars button{padding:4px;width:52px}.stars svg{width:40px;height:40px;display:block;fill:none;stroke:var(--line);stroke-width:.1;stroke-linejoin:round}.stars .on{fill:#f0b93a}
 .lt{background:none;border:0;text-decoration:underline;color:var(--red);font-weight:700;padding:0 4px;justify-self:start}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 22px}
 .empty{color:var(--soft);margin:12px 0}
@@ -216,9 +217,9 @@ const hint='<p class="sub">Press and hold an item, then drag it. You can drop it
 const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-go="${v}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
 const chips=(cur,o)=>`<div class="chips slide" id="fl" role="group" aria-label="Show">${o.map(([v,t])=>`<button data-filter="${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
 
-let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,thx=null,lab={who:'all',type:'L7160',start:1},cooking=false,sending=null,allDays=false,qfor='',day='xmas',newd=false,editd=false,q='',firstCopy;
+let view='home',open='',shown='',filter={cards:'all',gifts:'all',stockings:'all',received:'all'},rel='all',sort={},grp='all',pick='',newg=false,thx=null,lab={who:'all',type:'L7160',start:1},cooking=false,sending=null,fb={stars:0,again:'',text:'',name:''},fbBusy=false,allDays=false,qfor='',day='xmas',newd=false,editd=false,q='',firstCopy;
 const TABS=[['home','Home','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'],['cards','Cards','<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>'],['gifts','Gifts','<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4s4-2 5 3c1-5 5-5 5-3s-2 3-5 3"/>'],['dinner','Food','<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>'],['todo','To do','<path d="M4 5l2 2 3-4M4 12l2 2 3-4M4 19l2 2 3-4M12 6h8M12 13h8M12 20h8"/>']];
-const GROUP={present:'home',labels:'cards',notes:'todo',stockings:'gifts',received:'gifts',tea:'dinner',shopping:'dinner'};
+const GROUP={present:'home',feedback:'home',labels:'cards',notes:'todo',stockings:'gifts',received:'gifts',tea:'dinner',shopping:'dinner'};
 const AISLES=[['butchers','Butchers'],['fresh','Fresh food'],['bakery','Bakery'],['frozen','Frozen food'],['cupboard','Food cupboard'],['drinks','Drinks'],['household','Household'],['other','Other']];
 
 try{sort=JSON.parse(localStorage.getItem('christmas-planner-sort'))||{}}catch{}
@@ -282,6 +283,12 @@ function labelSheets(P,show){const S=SHEETS[lab.type],per=S.c*S.r,skip=Math.min(
 const labelPeople=()=>cards().filter(x=>lab.who==='all'||(lab.who==='send'?!x.y?.[Y]?.sent:x.gs?.[lab.who]));
 
 const V={
+feedback(){return`<div class="sheet narrow"><button class="lt" data-go="home">Back to Home</button><h2 style="margin-top:8px">Your Feedback</h2><p>What works, what’s annoying, what’s missing? Honest is best.</p>
+  <b id="fb-l">How is it so far?</b><div class="stars" role="group" aria-labelledby="fb-l">${[1,2,3,4,5].map(n=>`<button data-star="${n}" aria-pressed="${fb.stars===n}" aria-label="${n} star${n>1?'s':''}"><svg viewBox="-1.1 -1.1 2.2 2.2" class="${n<=fb.stars?'on':''}"><path d="${starPath(5,1,.42)}"/></svg></button>`).join('')}</div>
+  <b id="fb-a">Would you use it next Christmas?</b><div class="chips" role="group" aria-labelledby="fb-a">${['Yes','Maybe','No'].map(v=>`<button data-again="${v}" aria-pressed="${fb.again===v}">${v}</button>`).join('')}</div>
+  <div class="form"><label class="wide">Anything you’d change or add?<textarea class="f" id="fb-text" maxlength="3000" style="min-height:130px">${esc(fb.text)}</textarea></label><label class="wide">Your name (if you like)<input class="f" id="fb-name" maxlength="80" autocomplete="off" value="${esc(fb.name)}"></label></div>
+  ${FEEDBACK_URL?`<button class="btn full" data-do="fbsend" ${fbBusy?'disabled':''}>${fbBusy?'Sending…':'Send feedback'}</button><p class="sub">Only what’s on this page is sent to the planner’s maker. Your lists stay private.</p>`
+  :`<b>Send it to whoever shared the planner with you:</b><div class="ticks" style="margin-top:8px"><a class="btn" id="fb-w" data-fb target="_blank" rel="noopener" href="${esc(waLink(fbText()))}">WhatsApp</a><a class="btn" id="fb-s" data-fb href="${esc(smsLink(fbText()))}">Text message</a><a class="btn" id="fb-m" data-fb href="${esc(mailLink(fbText()))}">Email</a><button class="btn" data-do="fbcopy">Copy</button></div><p class="sub" style="margin-top:8px">Only what’s on this page is sent. Your lists stay private.</p>`}</div>`},
 labels(){const G=list('cards.groups');if(!['all','send'].includes(lab.who)&&!G.some(g=>g.id===lab.who))lab.who='all';
   const W=labelPeople(),P=W.filter(x=>String(x.address||'').trim()),S=SHEETS[lab.type],per=S.c*S.r;lab.start=Math.min(per,Math.max(1,lab.start|0));const out=labelSheets(P,1),no=W.length-P.length;
   return`<div class="sheet narrow"><button class="lt" data-go="cards">Back to cards</button><h2 style="margin-top:8px">Address Labels</h2><b>Who for?</b><div class="chips">${[['all','Everyone'],['send','Not sent yet'],...G.map(g=>[g.id,g.name])].map(([v,t])=>`<button data-lab="${v}" aria-pressed="${lab.who===v}">${esc(t)}</button>`).join('')}</div>
@@ -377,6 +384,20 @@ shopping(){const R=dayRow(),d=thisDay(),every=allDays&&R.length>1,n=(every?shopA
 notes(){const p=yr('notes')+'.text';return seg('notes',ST)+`<div class="sheet narrow"><h2>Notes</h2><textarea class="f" id="notes" data-p="${p}" aria-label="Notes" placeholder="Write anything here">${esc(get(p))}</textarea></div>`}
 };
 const SG=[['gifts','To give'],['stockings','Stockings'],['received','Received']],ST=[['todo','To do'],['notes','Notes']],SF=[['dinner','Dinner'],['tea','Tea'],['shopping','Shopping']];
+/* ---------- feedback ----------
+   Paste the web app address of google/Feedback.gs between the quotes to have feedback sent straight to a Google Sheet.
+   While it is empty, people send it themselves by WhatsApp, text or email. */
+const FEEDBACK_URL='';
+const fbText=()=>['Christmas planner feedback',fb.stars?`Rating: ${fb.stars} out of 5`:'',fb.again?`Would use it next year: ${fb.again}`:'',fb.text.trim(),fb.name.trim()?'From '+fb.name.trim():''].filter(Boolean).join('\n\n');
+const fbLinks=()=>{const t=fbText();if($('fb-w')){$('fb-w').href=waLink(t);$('fb-s').href=smsLink(t);$('fb-m').href=mailLink(t)}};
+const fbEmpty=()=>!fb.text.trim()&&!fb.stars&&!fb.again;
+async function fbSend(){
+  if(fbEmpty()){toast('Tap a star or write a few words first');return}if(fbBusy)return;fbBusy=true;draw(true);
+  const stop=new AbortController(),t=setTimeout(()=>stop.abort(),30000);
+  try{const a=await fetch(FEEDBACK_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(fb),signal:stop.signal}),j=await a.json();if(!j.ok)throw Error();
+    fb={stars:0,again:'',text:'',name:fb.name};fbBusy=false;if(view==='feedback')go('home');toast('Thank you! Your feedback has been sent')}
+  catch{fbBusy=false;draw(true);toast('That didn’t send. Your words are still here, so try again in a minute')}finally{clearTimeout(t)}}
+
 /* ---------- send the shopping list to someone ---------- */
 const everyDay=()=>allDays&&dayRow().length>1;
 function listText(){const R=everyDay()?dayRow():[thisDay()],row=(t,ps)=>{const L=ps.flatMap(p=>list(p)).filter(i=>!i.done&&String(i.t||'').trim());return L.length?t+'\n'+L.map(i=>'- '+i.t.trim()).join('\n'):''};
@@ -407,6 +428,7 @@ function backup(){const on=store.linked;return`<div class="sheet" style="margin-
   ${on?`<div class="ticks"><button class="btn" data-do="sync">Back up now</button><button class="btn" data-do="share">Copy private link</button></div><p class="sub" style="margin-top:8px">Open the private link on another phone to use the same lists there. Anyone with it can see and change everything.</p>`:''}
   <div class="ticks" style="margin:10px 0"><button class="btn" data-do="save">Save a backup file</button>${loadBtn('Load a backup file')}</div>${on?'':googleSetup()}</div>
   <div class="sheet" style="margin-top:28px"><h2>Your Look</h2><b>Colours</b><div class="looks" role="group" aria-label="Colours">${LOOKS.map(([k,t,a,b])=>`<button data-look="${k}" aria-pressed="${(document.documentElement.dataset.look||'')===k}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${t}</button>`).join('')}</div><b class="lk">Background</b><div class="looks scenes" role="group" aria-label="Background">${SCENES.map(([k,t])=>`<button data-scene="${k}" aria-pressed="${scene===k}">${thumb(k)}${t}</button>`).join('')}</div><p class="sub" style="margin-top:8px">Just for this device.</p></div>
+  <div class="sheet" style="margin-top:28px"><h2>What Do You Think?</h2><p>Tell us what you like and what you’d change.</p><button class="btn" data-go="feedback">Give feedback</button></div>
   <div class="sheet" style="margin-top:28px"><h2>Tell a friend</h2><p>Send them their own empty planner. They won’t see any of your lists.</p><button class="btn" data-do="friend">Copy link for a friend</button></div><p class="copy">© 2026 DER-Dash. All rights reserved.</p>`}
 
 /* ---------- drawing ---------- */
@@ -443,7 +465,7 @@ function route(e){const v=e.state?.v||'home';if(v!==view){view=v;open=shown=pick
 addEventListener('popstate',route);
 function go(v){$('toast').hidden=true;if(v===view){scrollTo(0,0);return}view=v;open=shown=pick='';thx=sending=null;draw(true);scrollTo(0,0);history.pushState({v},'')}
 
-main.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value.trim();find();return}if(t.id==='send-t'){sending=t.value;$('send-w').href=waLink(sending);$('send-s').href=smsLink(sending);$('send-m').href=mailLink(sending);return}if(t.id==='thx-t'){thx.text=t.value;$('thx-w').href=waLink(t.value);$('thx-s').href=smsLink(t.value);return}
+main.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value.trim();find();return}if(t.id==='fb-text'||t.id==='fb-name'){fb[t.id.slice(3)]=t.value;fbLinks();return}if(t.id==='send-t'){sending=t.value;$('send-w').href=waLink(sending);$('send-s').href=smsLink(sending);$('send-m').href=mailLink(sending);return}if(t.id==='thx-t'){thx.text=t.value;$('thx-w').href=waLink(t.value);$('thx-s').href=smsLink(t.value);return}
   if(t.dataset.p&&t.type!=='checkbox'){put(t.dataset.p,t.value);const m=/^gifts\.items\.([^.]+)\./.exec(t.dataset.p),s=m&&$('sum-'+m[1]);if(s)s.textContent=giftLine({p:'gifts.items.'+m[1]})}});
 main.addEventListener('change',e=>{const t=e.target;if(t.id==='file'){const f=t.files[0];t.value='';f?.text().then(x=>{store.load(x);draw(true);toast('Backup loaded')}).catch(()=>toast('That isn’t a planner backup file'));return}if(t.id==='lab-type'){lab.type=t.value;t.blur();draw(true);return}if(t.id==='lab-start'){lab.start=+t.value;t.blur();draw(true);return}if(t.id==='year'){thx=sending=null;Y=t.value;open='';t.blur();draw(true);return}
   if(t.type==='checkbox'&&t.dataset.p){const p=t.dataset.p,v=t.checked;put(p,v,1);
@@ -465,7 +487,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(p.endsWith('.days')){if(/christmas eve/i.test(v))put(p+'.'+id+'.n',-1,1);day=id;sending=null;newd=editd=false;document.activeElement.blur();draw(true);reveal();return}if(p==='cards.groups'){grp=pick=id;newg=false;q='';document.activeElement.blur();draw(true);scrollTo(0,0);return}if(p==='cards.items'){if(get('cards.groups.'+grp))put(p+'.'+id+'.gs.'+grp,true,1);filter.cards='all';q='';open=id}if(p==='stockings.items')filter.stockings='all';if(p==='received.items')filter.received='all';if(p==='gifts.items'){filter.gifts=rel='all';open=id}if(p==='received.items')open=id;
   const k=i.id;draw(true);$(k)?.focus()});
 const thanked=()=>{const p=thx.p,was=!!get(p+'.thanks');put(p+'.thanks',true,1);thx=null;setTimeout(()=>{draw(true);toast('Marked as thanked',was?null:()=>put(p+'.thanks',false,1))},400)};
-document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){thanked();return}const b=e.target.closest('button');if(!b){const l=e.target.closest('.line');if(l&&!e.target.closest('label,input')){const f=l.querySelector('.f');f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}const d=b.dataset;
+document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){thanked();return}if(e.target.closest('[data-fb]')){if(fbEmpty()){e.preventDefault();toast('Tap a star or write a few words first')}return}const b=e.target.closest('button');if(!b){const l=e.target.closest('.line');if(l&&!e.target.closest('label,input')){const f=l.querySelector('.f');f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}const d=b.dataset;
   if(d.go){if(d.go==='shopping'&&b.closest('.jobs'))allDays=true;go(d.go)}
   else if(d.all!==undefined){allDays=!!d.all;sending=null;draw(true)}
   else if(d.do==='reload')location.reload();
@@ -474,6 +496,10 @@ document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){than
   else if(d.do==='sendshut'){sending=null;draw(true)}
   else if(d.do==='sendcopy')navigator.clipboard.writeText(sending).then(()=>toast('List copied. Paste it anywhere'),()=>toast('Couldn’t copy. Select the list and copy it'));
   else if(d.do==='sendmore')navigator.share({text:sending}).catch(e=>{if(e?.name!=='AbortError')toast('Couldn’t open sharing. Try Copy instead')});
+  else if(d.star){fb.stars=fb.stars===+d.star?0:+d.star;draw(true)}
+  else if(d.again){fb.again=fb.again===d.again?'':d.again;draw(true)}
+  else if(d.do==='fbsend')fbSend();
+  else if(d.do==='fbcopy'){if(fbEmpty())toast('Tap a star or write a few words first');else navigator.clipboard.writeText(fbText()).then(()=>toast('Copied. Paste it into a message'),()=>toast('Couldn’t copy. Try one of the other buttons'))}
   else if(d.thx){thx={p:d.thx,who:d.who,text:thankText(get(d.thx),d.who)};draw(true);$('thx-t').scrollIntoView({block:'center'})}
   else if(d.tone!==undefined){thx.text=thankText(get(thx.p),thx.who,d.tone);draw(true)}
   else if(d.do==='thxshut'){thx=null;draw(true)}
