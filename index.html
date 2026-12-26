@@ -117,6 +117,7 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:non
 .looks{margin-top:6px}.lk{display:block;margin-top:16px}.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}.scenes button{padding:6px 8px;text-align:left}.scenes svg{width:34px;height:34px;flex:none;background:var(--night);color:var(--flake)}
 .stars{display:flex;gap:4px;margin:6px 0 16px}.stars button{padding:4px;width:52px}.stars svg{width:40px;height:40px;display:block;fill:none;stroke:var(--line);stroke-width:.1;stroke-linejoin:round}.stars .on{fill:#f0b93a}
 .add.dish{flex-wrap:wrap}.add.dish>.f{flex:1 1 0}.add.dish .tick{flex:1 0 100%}.buy.on{color:var(--red)}
+.btn.finish{background:var(--green);color:var(--ink);border:2px solid var(--line);width:100%;min-height:50px;font-size:19px;margin-top:6px}
 .lt{background:none;border:0;text-decoration:underline;color:var(--red);font-weight:700;padding:0 4px;justify-self:start}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:0 22px}
 .empty{color:var(--soft);margin:12px 0}
@@ -264,7 +265,7 @@ function cook(y,k,t,parts){
   <div class="cook"><b>Dish</b><b>Cooking minutes</b><b>Resting minutes</b>${D.map(x=>`<span class="nm">${esc(x.t)}${x.own?del(x.p,x.t):''}</span>${n(x,'mins','cooking minutes')}${n(x,'rest','resting minutes')}`).join('')}</div>
   ${adder(y+'.steps','Add a job, like lay the table')}
   ${P.length?`<ol class="plan">${all.map(x=>`<li><time>${clock(x.at)}</time><span>${x.h}${x.at<0?' <span class="late">the day before</span>':''}</span></li>`).join('')}</ol>`:'<p class="empty">Add some cooking minutes and your timetable appears here.</p>'}
-  <p class="sub">Use the times on the packet or in your recipe, and check meat is cooked right through before serving.</p><button class="lt" data-do="cook">Hide cooking times</button>`}</section>`}
+  <p class="sub">Use the times on the packet or in your recipe, and check meat is cooked right through before serving.</p><button class="btn finish" data-finish="cook">Done</button>`}</section>`}
 
 /* ---------- thank-you messages ---------- */
 function thankText(i,who,all){
@@ -335,7 +336,7 @@ present(){
   const me=P.find(p=>p.id===qfor),L=me?list(yr(me.p)+'.items').reverse():[],names=[...new Set([...cards(),...people()].map(x=>x.name).filter(Boolean))];
   const f=(n,t,h,x='')=>`<label class="wide">${t}<input class="f" id="qk-${n}" data-f="${n}" autocomplete="off" enterkeyhint="${h}" ${x}></label>`;
   return`<div class="sheet"><h2>Add a present</h2><b id="qk-l">Who is it for?</b><div class="chips" role="group" aria-labelledby="qk-l">${P.map(p=>`<button data-for="${p.id}" aria-pressed="${qfor===p.id}">${esc(p.name)}</button>`).join('')}<button data-for="new" aria-pressed="${qfor==='new'}">+ Someone else</button></div>
-  <form class="add newgift form" data-quick>${me?'':f('name','Their name','next')}${f('from','Who is it from?','next','list="qk-names"')}${f('gift','What is it?','done')}<datalist id="qk-names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><label class="tick wide"><input type="checkbox" id="qk-thanks" data-f="thanks">Thank you sent</label><button>Add present</button></form>
+  <form class="add newgift form" data-quick>${me?'':f('name','Their name','next')}${f('from','Who is it from?','next','list="qk-names"')}${f('gift','What is it?','done')}<datalist id="qk-names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><label class="tick wide"><input type="checkbox" id="qk-thanks" data-f="thanks">Thank you sent</label><button>Add present</button></form><button class="btn finish" data-finish="present">Done</button>
   ${L.length?`<h3 class="so">${esc(me.name)} so far: ${L.length}</h3>${L.slice(0,6).map(i=>`<p class="got"><b>${esc(i.gift||'Present')}</b>${i.from?' from '+esc(i.from):''}</p>`).join('')}<button class="lt" data-full="${me.id}">See or change the full list</button>`:''}</div>`},
 cards(){
   const all=cards(),G=list('cards.groups'),inG=(x,g)=>x.gs?.[g],mine=x=>G.filter(g=>inG(x,g.id)).map(g=>g.name);
@@ -355,7 +356,7 @@ cards(){
   ${chips(filter.cards,[['all',`All ${c.length}`],...(hist?[['last',`Sent us one last year ${cn('last')}`],['nolast',`Didn’t last year ${cn('nolast')}`]]:[]),['send',`To send ${cn('send')}`],['sent',`Sent ${cn('sent')}`],['got',`Received ${cn('got')}`],['nogot',`Not received ${cn('nogot')}`],['addr',`No address ${cn('addr')}`],['note',`Has a note ${cn('note')}`]])}${sorter()}
   ${order(L).map(x=>`<div class="row" data-item="${x.p}" data-find="${esc((x.name+' '+(x.address||'')+' '+(x.note||'')+' '+mine(x).join(' ')).toLowerCase())}">
     <button class="top" data-open="${x.id}" aria-expanded="${open===x.id}"><span>${esc(x.name||'New name')}</span>${open===x.id?I.up:I.down}</button>
-    ${open===x.id?`<div class="form">${field(x.p+'.name','Name',{wide:1})}${field(x.p+'.env','Name on envelope',{wide:1,ph:'Same as above'})}${field(x.p+'.address','Address',{wide:1,area:1})}${field(x.p+'.phone','Phone number (for thank-yous)',{wide:1,tel:1})}${field(x.p+'.note','Note',{wide:1})}${G.length?`<div class="wide"><b>Groups</b><div class="ticks">${G.map(g=>tick(x.p+'.gs.'+g.id,esc(g.name))).join('')}</div></div>`:''}<button class="lt" data-del="${x.p}" data-what="${esc(x.name)}">Remove from list</button></div>`
+    ${open===x.id?`<div class="form">${field(x.p+'.name','Name',{wide:1})}${field(x.p+'.env','Name on envelope',{wide:1,ph:'Same as above'})}${field(x.p+'.address','Address',{wide:1,area:1})}${field(x.p+'.phone','Phone number (for thank-yous)',{wide:1,tel:1})}${field(x.p+'.note','Note',{wide:1})}${G.length?`<div class="wide"><b>Groups</b><div class="ticks">${G.map(g=>tick(x.p+'.gs.'+g.id,esc(g.name))).join('')}</div></div>`:''}<button class="btn finish wide" data-finish="open">Done</button><button class="lt wide" data-del="${x.p}" data-what="${esc(x.name)}">Remove from list</button></div>`
     :`<p class="sub">${x.note?`<i>${esc(x.note)}</i>${x.address?'<br>':''}`:''}${esc(x.address)}${mine(x).length?`${x.address||x.note?'<br>':''}<b>${esc(mine(x).join(', '))}</b>`:''}</p>`}
     ${hist?`<p class="sub">Last year: ${ly(x).received?ly(x).sent?'you both sent one':'they sent one, you didn’t':ly(x).sent?'you sent one, they didn’t':'no cards either way'}</p>`:''}
     <div class="ticks">${tick(yr(x.p)+'.sent','Sent')}${tick(yr(x.p)+'.received','Received')}</div></div>`).join('')||'<p class="empty">Nobody here.</p>'}
@@ -371,20 +372,20 @@ gifts(){
   ${order(L).map(p=>{const on=open===p.id,hid=p.secret&&shown!==p.id,y=yr(p.p),old=gifts(p.p,last);
    return`<div class="row" data-item="${p.p}"><button class="top" data-open="${p.id}" aria-expanded="${on}"><span>${esc(p.name||'New name')}</span>${on?I.up:I.down}</button>
    <p class="sub">${esc(p.rel)}${p.rel?' · ':''}<span id="sum-${p.id}">${hid?'Secret':giftLine(p)}</span></p>
-   ${!on?'':hid?`<div class="form">${field(p.p+'.name','Name')}${field(p.p+'.rel','Relationship')}<p class="wide" style="margin:0">These gifts are covered so nobody spots them by accident.</p><button class="btn" data-show="${p.id}">Show them</button></div>`
+   ${!on?'':hid?`<div class="form">${field(p.p+'.name','Name')}${field(p.p+'.rel','Relationship')}<p class="wide" style="margin:0">These gifts are covered so nobody spots them by accident.</p><button class="btn" data-show="${p.id}">Show them</button><button class="btn finish wide" data-finish="open">Done</button></div>`
    :`<div class="form">${field(p.p+'.name','Name')}${field(p.p+'.rel','Relationship')}${field(y+'.age','Age')}${field(y+'.budget','Budget £',{dec:1})}${field(y+'.ideas','Ideas',{wide:1,area:1})}
    ${old.length?`<p class="wide" style="margin:0"><b>Last year:</b> ${old.map(g=>esc(g.t)).join(', ')}</p>`:''}
    ${gifts(p.p).map(g=>`<div class="gift"><input class="f" id="${fid(g.p)}" data-p="${g.p}.t" value="${esc(g.t)}" aria-label="Gift" style="font-weight:700">${del(g.p,g.t)}<input class="f" id="${fid(g.p)}-s" data-p="${g.p}.store" value="${esc(g.store)}" placeholder="Store bought from" aria-label="Store bought from"><input class="f" id="${fid(g.p)}-c" data-p="${g.p}.price" value="${esc(g.price)}" placeholder="£" inputmode="decimal" aria-label="Price in pounds"><div class="ticks wide">${tick(g.p+'.bought','Purchased')}${tick(g.p+'.wrapped','Wrapped')}</div></div>`).join('')}
    <div class="wide">${giftAdder(y+'.gifts')}</div>
    <div class="wide">${tick(p.p+'.secret','Keep these gifts covered')}</div>
-   <button class="lt wide" data-del="${p.p}" data-what="${esc(p.name)}">Remove ${esc(p.name)}</button></div>`}</div>`}).join('')||'<p class="empty">Nobody matches those buttons.</p>'}
+   <button class="btn finish wide" data-finish="open">Done</button><button class="lt wide" data-del="${p.p}" data-what="${esc(p.name)}">Remove ${esc(p.name)}</button></div>`}</div>`}).join('')||'<p class="empty">Nobody matches those buttons.</p>'}
   ${adder('gifts.items','Add a person','name')}</div>`},
 stockings(){const A=list('stockings.items'),it=s=>list(yr(s.p)+'.items'),sf={all:()=>true,todo:s=>!it(s).length||it(s).some(i=>!i.done),done:s=>it(s).length&&it(s).every(i=>i.done)},f=filter.stockings;
   return seg('stockings',SG)+`<div class="sheet"><h2>Stocking List</h2>${chips(f,[['all',`All ${A.length}`],['todo',`Still to fill ${A.filter(sf.todo).length}`],['done',`Filled ${A.filter(sf.done).length}`]])}${sorter()}${order(A.filter(sf[f])).map(s=>`<div data-item="${s.p}"><div class="band">${esc(s.name)}</div><div class="form">${field(s.p+'.name','Name')}${field(yr(s.p)+'.age','Age')}</div>${lines(yr(s.p)+'.items','Add a stocking filler')}<button class="lt" data-del="${s.p}" data-what="${esc(s.name)}’s stocking">Remove stocking</button></div>`).join('')||'<p class="empty">Nothing here.</p>'}${adder('stockings.items','Add a stocking for…','name')}</div>`},
 received(){const A=list('received.items'),it=r=>list(yr(r.p)+'.items'),rf={all:()=>true,todo:r=>it(r).some(i=>!i.thanks),done:r=>it(r).length&&it(r).every(i=>i.thanks),none:r=>!it(r).length},f=filter.received;
   return seg('received',SG)+`<div class="sheet"><h2>Gifts Received</h2>${chips(f,[['all',`All ${A.length}`],['todo',`Thank-yous to send ${A.filter(rf.todo).length}`],['done',`All thanked ${A.filter(rf.done).length}`],['none',`Nothing yet ${A.filter(rf.none).length}`]])}${sorter()}${order(A.filter(r=>r.id===open||rf[f](r))).map(r=>{const L=list(yr(r.p)+'.items'),on=open===r.id;
   return`<div data-item="${r.p}"><button class="band top" style="padding:7px 10px" data-open="${r.id}" aria-expanded="${on}"><span>${esc(r.name||'New name')}</span>${L.length?`${L.filter(x=>x.thanks).length} of ${L.length} thanked`:''}${on?I.up:I.down}</button>
-  ${on?`<div class="form">${field(r.p+'.name','Name',{wide:1})}${L.map(i=>`<div class="gift"><input class="f" id="${fid(i.p)}-f" data-p="${i.p}.from" value="${esc(i.from)}" aria-label="From" placeholder="From" style="font-weight:700">${del(i.p,'gift from '+(i.from||''))}<input class="f wide" id="${fid(i.p)}-g" data-p="${i.p}.gift" value="${esc(i.gift)}" placeholder="Gift received" aria-label="Gift received"><div class="ticks wide">${tick(i.p+'.thanks','Thank you sent')}${thankBox(i,r.name)}</div></div>`).join('')}<div class="wide">${gotAdder(yr(r.p)+'.items')}</div><button class="lt wide" data-del="${r.p}" data-what="${esc(r.name)}’s list">Remove ${esc(r.name)}’s list</button></div>`:''}</div>`}).join('')||'<p class="empty">Nobody here.</p>'}${adder('received.items','Add someone else’s presents','name')}</div>`},
+  ${on?`<div class="form">${field(r.p+'.name','Name',{wide:1})}${L.map(i=>`<div class="gift"><input class="f" id="${fid(i.p)}-f" data-p="${i.p}.from" value="${esc(i.from)}" aria-label="From" placeholder="From" style="font-weight:700">${del(i.p,'gift from '+(i.from||''))}<input class="f wide" id="${fid(i.p)}-g" data-p="${i.p}.gift" value="${esc(i.gift)}" placeholder="Gift received" aria-label="Gift received"><div class="ticks wide">${tick(i.p+'.thanks','Thank you sent')}${thankBox(i,r.name)}</div></div>`).join('')}<div class="wide">${gotAdder(yr(r.p)+'.items')}</div><button class="btn finish wide" data-finish="open">Done</button><button class="lt wide" data-del="${r.p}" data-what="${esc(r.name)}’s list">Remove ${esc(r.name)}’s list</button></div>`:''}</div>`}).join('')||'<p class="empty">Nobody here.</p>'}${adder('received.items','Add someone else’s presents','name')}</div>`},
 dinner(){return menu('dinner','Dinner',[['main','Main course','Add a dish'],['dessert','Dessert','Add a dessert']])},
 tea(){return menu('tea','Tea',[['buffet','Buffet','Add to the buffet']])},
 shopping(){const R=dayRow(),d=thisDay(),every=allDays&&R.length>1,n=(every?shopAll():shopLists(d).flatMap(p=>list(p))).filter(x=>x.done).length,root=aisleRoot(d);
@@ -500,12 +501,25 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     f.reset();draw(true);toast('Added to '+get('received.items.'+qfor+'.name')+'’s list',()=>put(p+'.x',true,1));$('qk-from').focus();return}
   if(f.matches('[data-join]')){const ok=store.join($('j-url').value,$('j-key').value);toast(ok?'Connecting to Google Sheets…':'Check the address and passcode');if(!ok)return;document.activeElement.blur();draw(true);return}
   if(f.matches('[data-paste]')){const ok=store.open($('j-link').value);toast(ok?'Opening your lists…':'That doesn’t look like the private link');if(!ok)return;document.activeElement.blur();draw(true);return}
-  const i=f.querySelector('input'),v=i.value.trim();if(!v){i.focus();return}
+  const i=f.querySelector('input'),v=i.value.trim();if(!v&&!(f.dataset.key==='from'&&f.querySelector('[data-f=gift]')?.value.trim())){i.focus();return}
   const p=f.dataset.add,id=uid();const more={};f.querySelectorAll('[data-f]').forEach(x=>{if(x.type==='checkbox'){if(x.checked)more[x.dataset.f]=true;x.checked=false;return}if(x!==i&&x.value.trim())more[x.dataset.f]=x.value.trim();x.value=''});put(p+'.'+id,{n:Date.now(),[f.dataset.key]:v,...more},1);i.value='';
   if(f.dataset.dish&&shopToo){put(f.dataset.dish+'.'+uid(),{n:Date.now(),t:v,of:id},1);toast(v+' added here and to the shopping list')}
   if(p.endsWith('.days')){if(/christmas eve/i.test(v))put(p+'.'+id+'.n',-1,1);day=id;sending=null;newd=editd=false;document.activeElement.blur();draw(true);reveal();return}if(p==='cards.groups'){grp=pick=id;newg=false;q='';document.activeElement.blur();draw(true);scrollTo(0,0);return}if(p==='cards.items'){if(get('cards.groups.'+grp))put(p+'.'+id+'.gs.'+grp,true,1);filter.cards='all';q='';open=id}if(p==='stockings.items')filter.stockings='all';if(p==='received.items')filter.received='all';if(p==='gifts.items'){filter.gifts=rel='all';open=id}if(p==='received.items')open=id;
   const k=i.id;draw(true);$(k)?.focus()});
 const thanked=()=>{const p=thx.p,was=!!get(p+'.thanks');put(p+'.thanks',true,1);thx=null;setTimeout(()=>{draw(true);toast('Marked as thanked',was?null:()=>put(p+'.thanks',false,1))},400)};
+/* Done: add anything typed but not added yet, then fold away */
+function finish(kind,box){
+  for(const f of[...box.querySelectorAll('form.add')]){
+    const typed=[...f.querySelectorAll('input:not([type=checkbox])')].filter(x=>x.value.trim());if(!typed.length)continue;
+    const ids=typed.map(x=>x.id);f.requestSubmit();
+    if(ids.some(i=>$(i)?.value.trim())){if(!f.matches('[data-quick]'))toast('Add the name of the gift first, or clear the boxes');return}}
+  document.activeElement?.blur?.();thx=null;
+  if(kind==='present'){go('home');toast('Saved');return}
+  if(kind==='cook')cooking=false;
+  const was=open;if(kind==='open')open=shown='';
+  draw(true);toast('Saved');
+  const h=kind==='open'?main.querySelector(`[data-open="${was}"]`):main.querySelector('[data-do=cook]');
+  if(h){const b=h.getBoundingClientRect();if(b.top<20||b.bottom>innerHeight-110)scrollBy(0,b.top-90)}}
 document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){thanked();return}if(e.target.closest('[data-fb]')){if(fbEmpty()){e.preventDefault();toast('Tap a star or write a few words first')}return}const b=e.target.closest('button');if(!b){const l=e.target.closest('.line');if(l&&!e.target.closest('label,input')){const f=l.querySelector('.f');f.focus();f.setSelectionRange(f.value.length,f.value.length)}return}const d=b.dataset;
   if(d.go){if(d.go==='shopping'&&b.closest('.jobs'))allDays=true;go(d.go)}
   else if(d.all!==undefined){allDays=!!d.all;sending=null;draw(true)}
@@ -522,6 +536,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#thx-w,#thx-s')){than
   else if(d.buy){const x=get(d.buy),key=x.k||d.buy.split('.').pop();
     if(shopLists(thisDay()).some(l=>list(l).some(i=>i.of===key)))toast(x.t+' is already on the shopping list');
     else{const q=d.shop+'.'+uid();put(q,{n:Date.now(),t:x.t,of:key},1);toast(x.t+' added to the shopping list',()=>put(q+'.x',true,1));draw(true)}}
+  else if(d.finish)finish(d.finish,d.finish==='present'?main:b.closest(d.finish==='cook'?'section':'.form'));
   else if(d.thx){thx={p:d.thx,who:d.who,text:thankText(get(d.thx),d.who)};draw(true);$('thx-t').scrollIntoView({block:'center'})}
   else if(d.tone!==undefined){thx.text=thankText(get(thx.p),thx.who,d.tone);draw(true)}
   else if(d.do==='thxshut'){thx=null;draw(true)}
