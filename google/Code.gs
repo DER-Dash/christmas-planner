@@ -67,10 +67,10 @@ function tabs(book, data, changed) {
   if (has(['cards'])) {
     const all = items((data.cards || {}).items), ys = {};
     all.forEach(c => years(c).forEach(y => ys[y] = 1));
-    const Y = Object.keys(ys).sort().reverse(), head = ['Name', 'Address', 'Note', 'Groups'];
+    const Y = Object.keys(ys).sort().reverse(), head = ['Name', 'Address', 'Phone', 'Note', 'Groups'];
     const groups = (data.cards || {}).groups || {}, inGroups = c => Object.keys(c.gs || {}).filter(k => c.gs[k] && groups[k] && !groups[k].x).map(k => groups[k].name).join(', ');
     Y.forEach(y => head.push(y + ' sent', y + ' received'));
-    write(book, 'Cards', head, all.map(c => [c.name, c.address, c.note, inGroups(c)].concat(...Y.map(y => { const v = (c.y || {})[y] || {}; return [yes(v.sent), yes(v.received)]; }))));
+    write(book, 'Cards', head, all.map(c => [c.name, c.address, c.phone, c.note, inGroups(c)].concat(...Y.map(y => { const v = (c.y || {})[y] || {}; return [yes(v.sent), yes(v.received)]; }))));
   }
   if (has(['gifts'])) {
     const rows = [];
